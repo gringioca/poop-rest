@@ -1,6 +1,8 @@
 use axum::{Json, Router, extract::Path, http::StatusCode, routing::get};
 use utoipa::OpenApi;
 
+mod rest;
+
 macro_rules! endpoint {
     ($name:ident, $path:literal) => {
         #[utoipa::path(get, path = $path, responses((status = 501, description = "Not implemented")))]
@@ -19,10 +21,6 @@ macro_rules! seed_endpoint {
     };
 }
 
-endpoint!(random, "/api/random");
-endpoint!(random_json, "/api/random.json");
-endpoint!(random_svg, "/api/random.svg");
-endpoint!(random_png, "/api/random.png");
 endpoint!(custom, "/api/custom");
 endpoint!(custom_json, "/api/custom.json");
 endpoint!(custom_svg, "/api/custom.svg");
@@ -69,10 +67,6 @@ async fn seed(Path(value): Path<String>) -> StatusCode {
 
 #[derive(OpenApi)]
 #[openapi(paths(
-    random,
-    random_json,
-    random_svg,
-    random_png,
     custom,
     custom_json,
     custom_svg,
@@ -97,10 +91,7 @@ fn openapi() -> utoipa::openapi::OpenApi {
 
 fn app() -> Router {
     Router::new()
-        .route("/api/random", get(random))
-        .route("/api/random.json", get(random_json))
-        .route("/api/random.svg", get(random_svg))
-        .route("/api/random.png", get(random_png))
+        .merge(rest::random::router())
         .route("/api/custom", get(custom))
         .route("/api/custom.json", get(custom_json))
         .route("/api/custom.svg", get(custom_svg))
