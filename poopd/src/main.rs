@@ -89,6 +89,12 @@ async fn seed(Path(value): Path<String>) -> StatusCode {
 ))]
 struct ApiDoc;
 
+fn openapi() -> utoipa::openapi::OpenApi {
+    let mut doc = ApiDoc::openapi();
+    doc.merge(rest::random::ApiDoc::openapi());
+    doc
+}
+
 fn app() -> Router {
     Router::new()
         .route("/api/random", get(random))
@@ -106,9 +112,20 @@ fn app() -> Router {
         .route("/api/attributes", get(attributes))
         // Axum captures the entire final segment, including any format suffix.
         .route("/api/seed/{seed}", get(seed))
+        .route("/api/openapi.json", get(|| async { Json(openapi()) }))
         .route(
-            "/api/openapi.json",
-            get(|| async { Json(ApiDoc::openapi()) }),
+            "/api/openapi.yaml",
+            get(|| async {
+                openapi()
+                    .to_yaml()
+                    .map(|yaml| {
+                        (
+                            [(axum::http::header::CONTENT_TYPE, "application/yaml")],
+                            yaml,
+                        )
+                    })
+                    .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)
+            }),
         )
 }
 
@@ -185,5 +202,26 @@ mod tests {
             }
         }
         assert!(spec["paths"]["/api/attributes"]["get"]["responses"]["501"].is_object());
+    }
+
+    #[tokio::test]
+    async fn openapi_yaml_matches_json() {
+        let response = app()
+            .oneshot(
+                Request::builder()
+                    .uri("/api/openapi.yaml")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::OK);
+        assert_eq!(
+            response.headers()[axum::http::header::CONTENT_TYPE],
+            "application/yaml"
+        );
+        let body = to_bytes(response.into_body(), usize::MAX).await.unwrap();
+        let yaml: serde_json::Value = serde_norway::from_slice(&body).unwrap();
+        assert_eq!(yaml, serde_json::to_value(openapi()).unwrap());
     }
 }
