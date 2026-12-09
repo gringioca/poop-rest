@@ -1,24 +1,25 @@
-use axum::{Router, http::StatusCode, routing::get};
+use super::not_implemented_response;
+use axum::{Router, response::Response, routing::get};
 use utoipa::OpenApi;
 
 #[utoipa::path(get, path = "/api/custom", responses((status = 501, description = "Not implemented")))]
-async fn custom() -> StatusCode {
-    StatusCode::NOT_IMPLEMENTED
+async fn custom() -> Response {
+    not_implemented_response()
 }
 
 #[utoipa::path(get, path = "/api/custom.json", responses((status = 501, description = "Not implemented")))]
-async fn custom_json() -> StatusCode {
-    StatusCode::NOT_IMPLEMENTED
+async fn custom_json() -> Response {
+    not_implemented_response()
 }
 
 #[utoipa::path(get, path = "/api/custom.svg", responses((status = 501, description = "Not implemented")))]
-async fn custom_svg() -> StatusCode {
-    StatusCode::NOT_IMPLEMENTED
+async fn custom_svg() -> Response {
+    not_implemented_response()
 }
 
 #[utoipa::path(get, path = "/api/custom.png", responses((status = 501, description = "Not implemented")))]
-async fn custom_png() -> StatusCode {
-    StatusCode::NOT_IMPLEMENTED
+async fn custom_png() -> Response {
+    not_implemented_response()
 }
 
 #[derive(OpenApi)]
@@ -36,7 +37,10 @@ pub(crate) fn router() -> Router {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use axum::{body::Body, http::Request};
+    use axum::{
+        body::Body,
+        http::{Request, StatusCode},
+    };
     use tower::ServiceExt;
 
     #[tokio::test]
