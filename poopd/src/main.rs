@@ -25,10 +25,6 @@ endpoint!(custom, "/api/custom");
 endpoint!(custom_json, "/api/custom.json");
 endpoint!(custom_svg, "/api/custom.svg");
 endpoint!(custom_png, "/api/custom.png");
-endpoint!(daily, "/api/daily");
-endpoint!(daily_json, "/api/daily.json");
-endpoint!(daily_svg, "/api/daily.svg");
-endpoint!(daily_png, "/api/daily.png");
 endpoint!(attributes, "/api/attributes");
 seed_endpoint!(seed_json, "/api/seed/{seed}.json");
 seed_endpoint!(seed_svg, "/api/seed/{seed}.svg");
@@ -71,10 +67,6 @@ async fn seed(Path(value): Path<String>) -> StatusCode {
     custom_json,
     custom_svg,
     custom_png,
-    daily,
-    daily_json,
-    daily_svg,
-    daily_png,
     attributes,
     seed,
     seed_json,
@@ -86,20 +78,18 @@ struct ApiDoc;
 fn openapi() -> utoipa::openapi::OpenApi {
     let mut doc = ApiDoc::openapi();
     doc.merge(rest::random::ApiDoc::openapi());
+    doc.merge(rest::daily::ApiDoc::openapi());
     doc
 }
 
 fn app() -> Router {
     Router::new()
+        .merge(rest::daily::router())
         .merge(rest::random::router())
         .route("/api/custom", get(custom))
         .route("/api/custom.json", get(custom_json))
         .route("/api/custom.svg", get(custom_svg))
         .route("/api/custom.png", get(custom_png))
-        .route("/api/daily", get(daily))
-        .route("/api/daily.json", get(daily_json))
-        .route("/api/daily.svg", get(daily_svg))
-        .route("/api/daily.png", get(daily_png))
         .route("/api/attributes", get(attributes))
         // Axum captures the entire final segment, including any format suffix.
         .route("/api/seed/{seed}", get(seed))
