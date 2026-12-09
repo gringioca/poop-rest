@@ -3,15 +3,6 @@ use utoipa::OpenApi;
 
 mod rest;
 
-macro_rules! endpoint {
-    ($name:ident, $path:literal) => {
-        #[utoipa::path(get, path = $path, responses((status = 501, description = "Not implemented")))]
-        async fn $name() -> StatusCode {
-            StatusCode::NOT_IMPLEMENTED
-        }
-    };
-}
-
 macro_rules! seed_endpoint {
     ($name:ident, $path:literal) => {
         #[utoipa::path(get, path = $path, params(("seed" = String, Path, description = "Seed")), responses((status = 501, description = "Not implemented")))]
@@ -21,7 +12,6 @@ macro_rules! seed_endpoint {
     };
 }
 
-endpoint!(attributes, "/api/attributes");
 seed_endpoint!(seed_json, "/api/seed/{seed}.json");
 seed_endpoint!(seed_svg, "/api/seed/{seed}.svg");
 seed_endpoint!(seed_png, "/api/seed/{seed}.png");
@@ -58,11 +48,12 @@ async fn seed(Path(value): Path<String>) -> StatusCode {
 }
 
 #[derive(OpenApi)]
-#[openapi(paths(attributes, seed, seed_json, seed_svg, seed_png))]
+#[openapi(paths(seed, seed_json, seed_svg, seed_png))]
 struct ApiDoc;
 
 fn openapi() -> utoipa::openapi::OpenApi {
     let mut doc = ApiDoc::openapi();
+    doc.merge(rest::attributes::ApiDoc::openapi());
     doc.merge(rest::custom::ApiDoc::openapi());
     doc.merge(rest::daily::ApiDoc::openapi());
     doc.merge(rest::random::ApiDoc::openapi());
@@ -71,10 +62,10 @@ fn openapi() -> utoipa::openapi::OpenApi {
 
 fn app() -> Router {
     Router::new()
+        .merge(rest::attributes::router())
         .merge(rest::custom::router())
         .merge(rest::daily::router())
         .merge(rest::random::router())
-        .route("/api/attributes", get(attributes))
         // Axum captures the entire final segment, including any format suffix.
         .route("/api/seed/{seed}", get(seed))
         .route("/api/openapi.json", get(|| async { Json(openapi()) }))

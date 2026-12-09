@@ -3,6 +3,7 @@ use axum::{
     response::{IntoResponse, Response},
 };
 
+pub(crate) mod attributes;
 pub(crate) mod custom;
 pub(crate) mod daily;
 pub(crate) mod random;
