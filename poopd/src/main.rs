@@ -1,96 +1,12 @@
-use axum::{Json, Router, extract::Path, http::StatusCode, routing::get};
 use std::net::Ipv6Addr;
-use utoipa::OpenApi;
 
 mod rest;
-
-macro_rules! seed_endpoint {
-    ($name:ident, $path:literal) => {
-        #[utoipa::path(get, path = $path, params(("seed" = String, Path, description = "Seed")), responses((status = 501, description = "Not implemented")))]
-        async fn $name() -> StatusCode {
-            StatusCode::NOT_IMPLEMENTED
-        }
-    };
-}
-
-seed_endpoint!(seed_json, "/api/seed/{seed}.json");
-seed_endpoint!(seed_svg, "/api/seed/{seed}.svg");
-seed_endpoint!(seed_png, "/api/seed/{seed}.png");
-
-#[utoipa::path(
-    get,
-    path = "/api/seed/{seed}",
-    params(("seed" = String, Path, description = "Seed")),
-    responses((status = 501, description = "Not implemented"))
-)]
-async fn seed(Path(value): Path<String>) -> StatusCode {
-    if let Some(seed) = value.strip_suffix(".json") {
-        return if seed.is_empty() {
-            StatusCode::NOT_FOUND
-        } else {
-            seed_json().await
-        };
-    }
-    if let Some(seed) = value.strip_suffix(".svg") {
-        return if seed.is_empty() {
-            StatusCode::NOT_FOUND
-        } else {
-            seed_svg().await
-        };
-    }
-    if let Some(seed) = value.strip_suffix(".png") {
-        return if seed.is_empty() {
-            StatusCode::NOT_FOUND
-        } else {
-            seed_png().await
-        };
-    }
-    StatusCode::NOT_IMPLEMENTED
-}
-
-#[derive(OpenApi)]
-#[openapi(paths(seed, seed_json, seed_svg, seed_png))]
-struct ApiDoc;
-
-fn openapi() -> utoipa::openapi::OpenApi {
-    let mut doc = ApiDoc::openapi();
-    doc.merge(rest::attributes::ApiDoc::openapi());
-    doc.merge(rest::custom::ApiDoc::openapi());
-    doc.merge(rest::daily::ApiDoc::openapi());
-    doc.merge(rest::random::ApiDoc::openapi());
-    doc
-}
-
-fn app() -> Router {
-    Router::new()
-        .merge(rest::attributes::router())
-        .merge(rest::custom::router())
-        .merge(rest::daily::router())
-        .merge(rest::random::router())
-        // Axum captures the entire final segment, including any format suffix.
-        .route("/api/seed/{seed}", get(seed))
-        .route("/api/openapi.json", get(|| async { Json(openapi()) }))
-        .route(
-            "/api/openapi.yaml",
-            get(|| async {
-                openapi()
-                    .to_yaml()
-                    .map(|yaml| {
-                        (
-                            [(axum::http::header::CONTENT_TYPE, "application/yaml")],
-                            yaml,
-                        )
-                    })
-                    .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)
-            }),
-        )
-}
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let http_listener = rest::http_listener((Ipv6Addr::LOCALHOST, 3000).into()).await?;
 
-    axum::serve(http_listener, app()).await?;
+    axum::serve(http_listener, rest::router()).await?;
     Ok(())
 }
 
@@ -99,13 +15,13 @@ mod tests {
     use super::*;
     use axum::{
         body::{Body, to_bytes},
-        http::Request,
+        http::{Request, StatusCode},
     };
     use tower::ServiceExt;
 
     #[tokio::test]
     async fn api_routes_return_not_implemented() {
-        let app = app();
+        let app = rest::router();
         for base in ["random", "custom", "daily", "seed/example", "seed/a.b"] {
             for suffix in ["", ".json", ".svg", ".png"] {
                 let path = format!("/api/{base}{suffix}");
@@ -138,7 +54,7 @@ mod tests {
 
     #[tokio::test]
     async fn openapi_documents_all_operations() {
-        let response = app()
+        let response = rest::router()
             .oneshot(
                 Request::builder()
                     .uri("/api/openapi.json")
@@ -164,7 +80,7 @@ mod tests {
 
     #[tokio::test]
     async fn openapi_yaml_matches_json() {
-        let response = app()
+        let response = rest::router()
             .oneshot(
                 Request::builder()
                     .uri("/api/openapi.yaml")
@@ -180,6 +96,6 @@ mod tests {
         );
         let body = to_bytes(response.into_body(), usize::MAX).await.unwrap();
         let yaml: serde_json::Value = serde_norway::from_slice(&body).unwrap();
-        assert_eq!(yaml, serde_json::to_value(openapi()).unwrap());
+        assert_eq!(yaml, serde_json::to_value(rest::openapi()).unwrap());
     }
 }
