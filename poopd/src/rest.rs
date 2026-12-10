@@ -35,7 +35,7 @@ pub(crate) fn openapi() -> utoipa::openapi::OpenApi {
     doc
 }
 
-pub(crate) fn router() -> Router {
+pub(crate) fn http_router() -> Router {
     Router::new()
         .route("/api/openapi.json", get(|| async { Json(openapi()) }))
         .route(
