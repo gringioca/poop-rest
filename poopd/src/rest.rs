@@ -37,6 +37,10 @@ pub(crate) fn openapi() -> utoipa::openapi::OpenApi {
 
 pub(crate) fn http_router() -> Router {
     Router::new()
+        .merge(attributes::router())
+        .merge(custom::router())
+        .merge(daily::router())
+        .merge(random::router())
         .route("/api/openapi.json", get(|| async { Json(openapi()) }))
         .route(
             "/api/openapi.yaml",
@@ -52,10 +56,6 @@ pub(crate) fn http_router() -> Router {
                     .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)
             }),
         )
-        .merge(attributes::router())
-        .merge(custom::router())
-        .merge(daily::router())
-        .merge(random::router())
         // Axum captures the entire final segment, including any format suffix.
         .route("/api/seed/{seed}", get(seed::seed))
 }
