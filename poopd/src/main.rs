@@ -1,4 +1,5 @@
 use axum::{Json, Router, extract::Path, http::StatusCode, routing::get};
+use std::net::Ipv6Addr;
 use utoipa::OpenApi;
 
 mod rest;
@@ -87,8 +88,9 @@ fn app() -> Router {
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let listener = tokio::net::TcpListener::bind("127.0.0.1:3000").await?;
-    axum::serve(listener, app()).await?;
+    let http_listener = rest::http_listener((Ipv6Addr::LOCALHOST, 3000).into()).await?;
+
+    axum::serve(http_listener, app()).await?;
     Ok(())
 }
 
