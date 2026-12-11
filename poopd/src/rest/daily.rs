@@ -1,6 +1,6 @@
 use super::not_implemented_response;
-use axum::{Router, response::Response, routing::get};
-use utoipa::OpenApi;
+use axum::response::Response;
+use utoipa_axum::{router::OpenApiRouter, routes};
 
 #[utoipa::path(get, path = "/api/daily", responses((status = 501, description = "Not implemented")))]
 async fn daily() -> Response {
@@ -22,16 +22,12 @@ async fn daily_png() -> Response {
     not_implemented_response()
 }
 
-#[derive(OpenApi)]
-#[openapi(paths(daily, daily_json, daily_svg, daily_png))]
-pub(crate) struct ApiDoc;
-
-pub(crate) fn router() -> Router {
-    Router::new()
-        .route("/api/daily", get(daily))
-        .route("/api/daily.json", get(daily_json))
-        .route("/api/daily.svg", get(daily_svg))
-        .route("/api/daily.png", get(daily_png))
+pub(crate) fn router() -> OpenApiRouter {
+    OpenApiRouter::default()
+        .routes(routes!(daily))
+        .routes(routes!(daily_json))
+        .routes(routes!(daily_svg))
+        .routes(routes!(daily_png))
 }
 
 #[cfg(test)]
@@ -46,7 +42,8 @@ mod tests {
     #[tokio::test]
     async fn daily_endpoint_not_implemented_response() {
         let path_str = "/api/daily";
-        let response = router()
+        let (app, _) = router().split_for_parts();
+        let response = app
             .oneshot(
                 Request::builder()
                     .uri(path_str)
@@ -61,7 +58,8 @@ mod tests {
     #[tokio::test]
     async fn daily_json_endpoint_not_implemented_response() {
         let path_str = "/api/daily.json";
-        let response = router()
+        let (app, _) = router().split_for_parts();
+        let response = app
             .oneshot(
                 Request::builder()
                     .uri(path_str)
@@ -76,7 +74,8 @@ mod tests {
     #[tokio::test]
     async fn daily_svg_endpoint_not_implemented_response() {
         let path_str = "/api/daily.svg";
-        let response = router()
+        let (app, _) = router().split_for_parts();
+        let response = app
             .oneshot(
                 Request::builder()
                     .uri(path_str)
@@ -91,7 +90,8 @@ mod tests {
     #[tokio::test]
     async fn daily_png_endpoint_not_implemented_response() {
         let path_str = "/api/daily.png";
-        let response = router()
+        let (app, _) = router().split_for_parts();
+        let response = app
             .oneshot(
                 Request::builder()
                     .uri(path_str)

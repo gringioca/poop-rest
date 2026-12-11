@@ -1,6 +1,6 @@
 use super::not_implemented_response;
-use axum::{Router, response::Response, routing::get};
-use utoipa::OpenApi;
+use axum::response::Response;
+use utoipa_axum::{router::OpenApiRouter, routes};
 
 #[utoipa::path(get, path = "/api/custom", responses((status = 501, description = "Not implemented")))]
 async fn custom() -> Response {
@@ -22,16 +22,12 @@ async fn custom_png() -> Response {
     not_implemented_response()
 }
 
-#[derive(OpenApi)]
-#[openapi(paths(custom, custom_json, custom_svg, custom_png))]
-pub(crate) struct ApiDoc;
-
-pub(crate) fn router() -> Router {
-    Router::new()
-        .route("/api/custom", get(custom))
-        .route("/api/custom.json", get(custom_json))
-        .route("/api/custom.svg", get(custom_svg))
-        .route("/api/custom.png", get(custom_png))
+pub(crate) fn router() -> OpenApiRouter {
+    OpenApiRouter::default()
+        .routes(routes!(custom))
+        .routes(routes!(custom_json))
+        .routes(routes!(custom_svg))
+        .routes(routes!(custom_png))
 }
 
 #[cfg(test)]
@@ -46,7 +42,8 @@ mod tests {
     #[tokio::test]
     async fn custom_endpoint_not_implemented_response() {
         let path_str = "/api/custom";
-        let response = router()
+        let (app, _) = router().split_for_parts();
+        let response = app
             .oneshot(
                 Request::builder()
                     .uri(path_str)
@@ -61,7 +58,8 @@ mod tests {
     #[tokio::test]
     async fn custom_json_endpoint_not_implemented_response() {
         let path_str = "/api/custom.json";
-        let response = router()
+        let (app, _) = router().split_for_parts();
+        let response = app
             .oneshot(
                 Request::builder()
                     .uri(path_str)
@@ -76,7 +74,8 @@ mod tests {
     #[tokio::test]
     async fn custom_svg_endpoint_not_implemented_response() {
         let path_str = "/api/custom.svg";
-        let response = router()
+        let (app, _) = router().split_for_parts();
+        let response = app
             .oneshot(
                 Request::builder()
                     .uri(path_str)
@@ -91,7 +90,8 @@ mod tests {
     #[tokio::test]
     async fn custom_png_endpoint_not_implemented_response() {
         let path_str = "/api/custom.png";
-        let response = router()
+        let (app, _) = router().split_for_parts();
+        let response = app
             .oneshot(
                 Request::builder()
                     .uri(path_str)

@@ -1,5 +1,6 @@
 use axum::{extract::Path, http::StatusCode};
 use utoipa::OpenApi;
+use utoipa_axum::{router::OpenApiRouter, routes};
 
 macro_rules! seed_endpoint {
     ($name:ident, $path:literal) => {
@@ -20,7 +21,7 @@ seed_endpoint!(seed_png, "/api/seed/{seed}.png");
     params(("seed" = String, Path, description = "Seed")),
     responses((status = 501, description = "Not implemented"))
 )]
-pub(crate) async fn seed(Path(value): Path<String>) -> StatusCode {
+async fn seed(Path(value): Path<String>) -> StatusCode {
     if let Some(seed) = value.strip_suffix(".json") {
         return if seed.is_empty() {
             StatusCode::NOT_FOUND
@@ -46,5 +47,10 @@ pub(crate) async fn seed(Path(value): Path<String>) -> StatusCode {
 }
 
 #[derive(OpenApi)]
-#[openapi(paths(seed, seed_json, seed_svg, seed_png))]
-pub(crate) struct SeedApiDoc;
+#[openapi(paths(seed_json, seed_svg, seed_png))]
+struct SeedApiDoc;
+
+pub(crate) fn router() -> OpenApiRouter {
+    // Axum captures the format suffix as part of the seed path parameter.
+    OpenApiRouter::with_openapi(SeedApiDoc::openapi()).routes(routes!(seed))
+}

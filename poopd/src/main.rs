@@ -40,6 +40,15 @@ mod tests {
                 );
             }
         }
+        for suffix in [".json", ".svg", ".png"] {
+            let path = format!("/api/seed/{suffix}");
+            let response = app
+                .clone()
+                .oneshot(Request::builder().uri(&path).body(Body::empty()).unwrap())
+                .await
+                .unwrap();
+            assert_eq!(response.status(), StatusCode::NOT_FOUND, "{path}");
+        }
         let response = app
             .oneshot(
                 Request::builder()
@@ -80,7 +89,9 @@ mod tests {
 
     #[tokio::test]
     async fn openapi_yaml_matches_json() {
-        let response = rest::http_router()
+        let app = rest::http_router();
+        let response = app
+            .clone()
             .oneshot(
                 Request::builder()
                     .uri("/api/openapi.yaml")
@@ -96,6 +107,19 @@ mod tests {
         );
         let body = to_bytes(response.into_body(), usize::MAX).await.unwrap();
         let yaml: serde_json::Value = serde_norway::from_slice(&body).unwrap();
-        assert_eq!(yaml, serde_json::to_value(rest::openapi()).unwrap());
+        let response = app
+            .oneshot(
+                Request::builder()
+                    .uri("/api/openapi.json")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        let body = to_bytes(response.into_body(), usize::MAX).await.unwrap();
+        assert_eq!(
+            yaml,
+            serde_json::from_slice::<serde_json::Value>(&body).unwrap()
+        );
     }
 }

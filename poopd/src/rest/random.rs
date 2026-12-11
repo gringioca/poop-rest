@@ -1,6 +1,6 @@
 use super::not_implemented_response;
-use axum::{Router, response::Response, routing::get};
-use utoipa::OpenApi;
+use axum::response::Response;
+use utoipa_axum::{router::OpenApiRouter, routes};
 
 #[utoipa::path(get, path = "/api/random", responses((status = 501, description = "Not implemented")))]
 async fn random() -> Response {
@@ -22,16 +22,12 @@ async fn random_png() -> Response {
     not_implemented_response()
 }
 
-#[derive(OpenApi)]
-#[openapi(paths(random, random_json, random_svg, random_png))]
-pub(crate) struct ApiDoc;
-
-pub(crate) fn router() -> Router {
-    Router::new()
-        .route("/api/random", get(random))
-        .route("/api/random.json", get(random_json))
-        .route("/api/random.svg", get(random_svg))
-        .route("/api/random.png", get(random_png))
+pub(crate) fn router() -> OpenApiRouter {
+    OpenApiRouter::default()
+        .routes(routes!(random))
+        .routes(routes!(random_json))
+        .routes(routes!(random_svg))
+        .routes(routes!(random_png))
 }
 
 #[cfg(test)]
@@ -46,7 +42,8 @@ mod tests {
     #[tokio::test]
     async fn random_endpoint_not_implemented_response() {
         let path_str = "/api/random";
-        let response = router()
+        let (app, _) = router().split_for_parts();
+        let response = app
             .oneshot(
                 Request::builder()
                     .uri(path_str)
@@ -61,7 +58,8 @@ mod tests {
     #[tokio::test]
     async fn random_json_endpoint_not_implemented_response() {
         let path_str = "/api/random.json";
-        let response = router()
+        let (app, _) = router().split_for_parts();
+        let response = app
             .oneshot(
                 Request::builder()
                     .uri(path_str)
@@ -76,7 +74,8 @@ mod tests {
     #[tokio::test]
     async fn random_svg_endpoint_not_implemented_response() {
         let path_str = "/api/random.svg";
-        let response = router()
+        let (app, _) = router().split_for_parts();
+        let response = app
             .oneshot(
                 Request::builder()
                     .uri(path_str)
@@ -91,7 +90,8 @@ mod tests {
     #[tokio::test]
     async fn random_png_endpoint_not_implemented_response() {
         let path_str = "/api/random.png";
-        let response = router()
+        let (app, _) = router().split_for_parts();
+        let response = app
             .oneshot(
                 Request::builder()
                     .uri(path_str)

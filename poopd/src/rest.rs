@@ -6,7 +6,7 @@ use axum::{
 };
 use std::net::SocketAddr;
 use tokio::net::TcpListener;
-use utoipa::OpenApi;
+use utoipa_axum::router::OpenApiRouter;
 
 pub(crate) mod attributes;
 pub(crate) mod custom;
@@ -22,31 +22,22 @@ pub async fn http_listener(socket_address: SocketAddr) -> std::io::Result<TcpLis
     TcpListener::bind(socket_address).await
 }
 
-#[derive(OpenApi)]
-struct ApiDoc;
-
-pub(crate) fn openapi() -> utoipa::openapi::OpenApi {
-    let mut doc = ApiDoc::openapi();
-    doc.merge(attributes::ApiDoc::openapi());
-    doc.merge(custom::ApiDoc::openapi());
-    doc.merge(daily::ApiDoc::openapi());
-    doc.merge(random::ApiDoc::openapi());
-    doc.merge(seed::SeedApiDoc::openapi());
-    doc
-}
-
 pub(crate) fn http_router() -> Router {
-    Router::new()
+    let (router, doc) = OpenApiRouter::new()
         .merge(attributes::router())
         .merge(custom::router())
         .merge(daily::router())
         .merge(random::router())
-        .route("/api/openapi.json", get(|| async { Json(openapi()) }))
+        .merge(seed::router())
+        .split_for_parts();
+
+    let json = Json(doc.clone());
+    router
+        .route("/api/openapi.json", get(async move || json))
         .route(
             "/api/openapi.yaml",
-            get(|| async {
-                openapi()
-                    .to_yaml()
+            get(async move || {
+                doc.to_yaml()
                     .map(|yaml| {
                         (
                             [(axum::http::header::CONTENT_TYPE, "application/yaml")],
@@ -56,6 +47,4 @@ pub(crate) fn http_router() -> Router {
                     .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)
             }),
         )
-        // Axum captures the entire final segment, including any format suffix.
-        .route("/api/seed/{seed}", get(seed::seed))
 }
