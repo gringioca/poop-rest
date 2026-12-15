@@ -1,18 +1,17 @@
 use axum::{
-    Json, Router,
+    Extension, Router,
     http::StatusCode,
     response::{IntoResponse, Response},
-    routing::get,
 };
-use std::net::SocketAddr;
+use std::{net::SocketAddr, sync::Arc};
 use tokio::net::TcpListener;
-use utoipa_axum::router::OpenApiRouter;
 
-pub(crate) mod attributes;
-pub(crate) mod custom;
-pub(crate) mod daily;
-pub(crate) mod random;
-pub(crate) mod seed;
+mod attributes;
+mod custom;
+mod daily;
+mod openapi;
+mod random;
+mod seed;
 
 pub(crate) fn not_implemented_response() -> Response {
     StatusCode::NOT_IMPLEMENTED.into_response()
@@ -23,7 +22,7 @@ pub async fn http_listener(socket_address: SocketAddr) -> std::io::Result<TcpLis
 }
 
 pub(crate) fn http_router() -> Router {
-    let (router, doc) = OpenApiRouter::new()
+    let (router, doc) = openapi::router()
         .merge(attributes::router())
         .merge(custom::router())
         .merge(daily::router())
@@ -31,20 +30,41 @@ pub(crate) fn http_router() -> Router {
         .merge(seed::router())
         .split_for_parts();
 
-    let json = Json(doc.clone());
-    router
-        .route("/api/openapi.json", get(async move || json))
-        .route(
-            "/api/openapi.yaml",
-            get(async move || {
-                doc.to_yaml()
-                    .map(|yaml| {
-                        (
-                            [(axum::http::header::CONTENT_TYPE, "application/yaml")],
-                            yaml,
-                        )
-                    })
-                    .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)
-            }),
-        )
+    router.layer(Extension(Arc::new(doc)))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use axum::{
+        body::{Body, to_bytes},
+        http::Request,
+    };
+    use tower::ServiceExt;
+
+    #[tokio::test]
+    async fn assembled_openapi_preserves_metadata_and_routes() {
+        let response = http_router()
+            .oneshot(
+                Request::builder()
+                    .uri("/api/openapi.json")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        let body = to_bytes(response.into_body(), usize::MAX).await.unwrap();
+        let doc: serde_json::Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(doc["info"]["title"], "poop.rest");
+        assert_eq!(
+            doc["info"]["description"],
+            "An API for generating poop emojis."
+        );
+        assert_eq!(doc["info"]["version"], env!("CARGO_PKG_VERSION"));
+        assert_eq!(doc["info"]["contact"]["name"], "André Alves");
+        assert_eq!(doc["info"]["license"]["name"], "MIT");
+        for path in ["/api/openapi.json", "/api/openapi.yaml", "/api/attributes"] {
+            assert!(doc["paths"][path]["get"].is_object());
+        }
+    }
 }
