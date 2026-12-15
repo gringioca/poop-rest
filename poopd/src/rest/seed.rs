@@ -1,19 +1,41 @@
-use axum::{extract::Path, http::StatusCode};
+use super::not_implemented_response;
+use axum::{
+    extract::Path,
+    http::StatusCode,
+    response::{IntoResponse, Response},
+};
 use utoipa::OpenApi;
 use utoipa_axum::{router::OpenApiRouter, routes};
 
-macro_rules! seed_endpoint {
-    ($name:ident, $path:literal) => {
-        #[utoipa::path(get, path = $path, params(("seed" = String, Path, description = "Seed")), responses((status = 501, description = "Not implemented")))]
-        async fn $name() -> StatusCode {
-            StatusCode::NOT_IMPLEMENTED
-        }
-    };
+#[utoipa::path(
+    get,
+    path = "/api/seed/{seed}.json",
+    params(("seed" = String, Path, description = "Seed")),
+    responses((status = 501, description = "Not implemented"))
+)]
+async fn seed_json() -> Response {
+    not_implemented_response()
 }
 
-seed_endpoint!(seed_json, "/api/seed/{seed}.json");
-seed_endpoint!(seed_svg, "/api/seed/{seed}.svg");
-seed_endpoint!(seed_png, "/api/seed/{seed}.png");
+#[utoipa::path(
+    get,
+    path = "/api/seed/{seed}.svg",
+    params(("seed" = String, Path, description = "Seed")),
+    responses((status = 501, description = "Not implemented"))
+)]
+async fn seed_svg() -> Response {
+    not_implemented_response()
+}
+
+#[utoipa::path(
+    get,
+    path = "/api/seed/{seed}.png",
+    params(("seed" = String, Path, description = "Seed")),
+    responses((status = 501, description = "Not implemented"))
+)]
+async fn seed_png() -> Response {
+    not_implemented_response()
+}
 
 #[utoipa::path(
     get,
@@ -21,29 +43,29 @@ seed_endpoint!(seed_png, "/api/seed/{seed}.png");
     params(("seed" = String, Path, description = "Seed")),
     responses((status = 501, description = "Not implemented"))
 )]
-async fn seed(Path(value): Path<String>) -> StatusCode {
+async fn seed(Path(value): Path<String>) -> Response {
     if let Some(seed) = value.strip_suffix(".json") {
         return if seed.is_empty() {
-            StatusCode::NOT_FOUND
+            StatusCode::NOT_FOUND.into_response()
         } else {
             seed_json().await
         };
     }
     if let Some(seed) = value.strip_suffix(".svg") {
         return if seed.is_empty() {
-            StatusCode::NOT_FOUND
+            StatusCode::NOT_FOUND.into_response()
         } else {
             seed_svg().await
         };
     }
     if let Some(seed) = value.strip_suffix(".png") {
         return if seed.is_empty() {
-            StatusCode::NOT_FOUND
+            StatusCode::NOT_FOUND.into_response()
         } else {
             seed_png().await
         };
     }
-    StatusCode::NOT_IMPLEMENTED
+    StatusCode::NOT_IMPLEMENTED.into_response()
 }
 
 #[derive(OpenApi)]
