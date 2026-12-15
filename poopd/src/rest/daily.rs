@@ -38,7 +38,7 @@ async fn daily_png() -> Response {
     not_implemented_response()
 }
 
-pub(crate) fn router() -> OpenApiRouter {
+pub(super) fn router() -> OpenApiRouter {
     OpenApiRouter::default()
         .routes(routes!(daily))
         .routes(routes!(daily_json))

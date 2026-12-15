@@ -13,7 +13,7 @@ mod openapi;
 mod random;
 mod seed;
 
-pub(crate) fn not_implemented_response() -> Response {
+fn not_implemented_response() -> Response {
     StatusCode::NOT_IMPLEMENTED.into_response()
 }
 

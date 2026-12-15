@@ -38,7 +38,7 @@ async fn random_png() -> Response {
     not_implemented_response()
 }
 
-pub(crate) fn router() -> OpenApiRouter {
+pub(super) fn router() -> OpenApiRouter {
     OpenApiRouter::default()
         .routes(routes!(random))
         .routes(routes!(random_json))

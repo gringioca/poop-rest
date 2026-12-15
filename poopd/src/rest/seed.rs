@@ -72,7 +72,7 @@ async fn seed(Path(value): Path<String>) -> Response {
 #[openapi(paths(seed_json, seed_svg, seed_png))]
 struct SeedApiDoc;
 
-pub(crate) fn router() -> OpenApiRouter {
+pub(super) fn router() -> OpenApiRouter {
     // Axum captures the format suffix as part of the seed path parameter.
     OpenApiRouter::with_openapi(SeedApiDoc::openapi()).routes(routes!(seed))
 }
