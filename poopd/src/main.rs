@@ -1,5 +1,6 @@
 use clap::Parser;
 use std::net::SocketAddr;
+use tokio::net::TcpListener;
 
 mod config;
 mod rest;
@@ -17,7 +18,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         println!("{output}");
         return Ok(());
     }
-    let http_listener = rest::http_listener(SocketAddr::new(config.ip, config.port)).await?;
+    let http_listener = TcpListener::bind(SocketAddr::new(config.ip, config.port)).await?;
 
     axum::serve(http_listener, rest::http_router()?).await?;
     Ok(())

@@ -3,8 +3,6 @@ use axum::{
     http::StatusCode,
     response::{IntoResponse, Response},
 };
-use std::net::SocketAddr;
-use tokio::net::TcpListener;
 
 mod attributes;
 mod custom;
@@ -15,10 +13,6 @@ mod seed;
 
 fn not_implemented_response() -> Response {
     StatusCode::NOT_IMPLEMENTED.into_response()
-}
-
-pub async fn http_listener(socket_address: SocketAddr) -> std::io::Result<TcpListener> {
-    TcpListener::bind(socket_address).await
 }
 
 pub(crate) fn http_router() -> Result<Router, Box<dyn std::error::Error>> {
