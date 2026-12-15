@@ -21,15 +21,13 @@ pub(crate) fn http_router() -> Result<Router, Box<dyn std::error::Error>> {
 }
 
 pub(crate) fn assembled_api() -> (Router, utoipa::openapi::OpenApi) {
-    let (router, doc) = openapi::router()
+    openapi::router()
         .merge(attributes::router())
         .merge(custom::router())
         .merge(daily::router())
         .merge(random::router())
         .merge(seed::router())
-        .split_for_parts();
-
-    (router, doc)
+        .split_for_parts()
 }
 
 #[cfg(test)]
