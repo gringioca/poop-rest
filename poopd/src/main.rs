@@ -13,7 +13,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         let (_, document) = rest::assembled_api();
         let output = match command {
             Command::OpenapiJson => document.to_json()?,
-            Command::Openapi | Command::OpenapiYaml | Command::OpenapiYml => document.to_yaml()?,
+            Command::OpenapiYaml => document.to_yaml()?,
         };
         println!("{output}");
         return Ok(());
