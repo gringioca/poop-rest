@@ -2,7 +2,11 @@ use super::not_implemented_response;
 use axum::response::Response;
 use utoipa_axum::{router::OpenApiRouter, routes};
 
-#[utoipa::path(get, path = "/api/attributes", responses((status = 501, description = "Not implemented")))]
+#[utoipa::path(
+    get,
+    path = "/api/attributes",
+    responses((status = 501, description = "Not implemented"))
+)]
 async fn attributes() -> Response {
     not_implemented_response()
 }

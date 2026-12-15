@@ -2,22 +2,38 @@ use super::not_implemented_response;
 use axum::response::Response;
 use utoipa_axum::{router::OpenApiRouter, routes};
 
-#[utoipa::path(get, path = "/api/custom", responses((status = 501, description = "Not implemented")))]
+#[utoipa::path(
+    get,
+    path = "/api/custom",
+    responses((status = 501, description = "Not implemented"))
+)]
 async fn custom() -> Response {
     not_implemented_response()
 }
 
-#[utoipa::path(get, path = "/api/custom.json", responses((status = 501, description = "Not implemented")))]
+#[utoipa::path(
+    get,
+    path = "/api/custom.json",
+    responses((status = 501, description = "Not implemented"))
+)]
 async fn custom_json() -> Response {
     not_implemented_response()
 }
 
-#[utoipa::path(get, path = "/api/custom.svg", responses((status = 501, description = "Not implemented")))]
+#[utoipa::path(
+    get,
+    path = "/api/custom.svg",
+    responses((status = 501, description = "Not implemented"))
+)]
 async fn custom_svg() -> Response {
     not_implemented_response()
 }
 
-#[utoipa::path(get, path = "/api/custom.png", responses((status = 501, description = "Not implemented")))]
+#[utoipa::path(
+    get,
+    path = "/api/custom.png",
+    responses((status = 501, description = "Not implemented"))
+)]
 async fn custom_png() -> Response {
     not_implemented_response()
 }

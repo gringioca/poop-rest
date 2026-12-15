@@ -2,22 +2,38 @@ use super::not_implemented_response;
 use axum::response::Response;
 use utoipa_axum::{router::OpenApiRouter, routes};
 
-#[utoipa::path(get, path = "/api/random", responses((status = 501, description = "Not implemented")))]
+#[utoipa::path(
+    get,
+    path = "/api/random",
+    responses((status = 501, description = "Not implemented"))
+)]
 async fn random() -> Response {
     not_implemented_response()
 }
 
-#[utoipa::path(get, path = "/api/random.json", responses((status = 501, description = "Not implemented")))]
+#[utoipa::path(
+    get,
+    path = "/api/random.json",
+    responses((status = 501, description = "Not implemented"))
+)]
 async fn random_json() -> Response {
     not_implemented_response()
 }
 
-#[utoipa::path(get, path = "/api/random.svg", responses((status = 501, description = "Not implemented")))]
+#[utoipa::path(
+    get,
+    path = "/api/random.svg",
+    responses((status = 501, description = "Not implemented"))
+)]
 async fn random_svg() -> Response {
     not_implemented_response()
 }
 
-#[utoipa::path(get, path = "/api/random.png", responses((status = 501, description = "Not implemented")))]
+#[utoipa::path(
+    get,
+    path = "/api/random.png",
+    responses((status = 501, description = "Not implemented"))
+)]
 async fn random_png() -> Response {
     not_implemented_response()
 }
