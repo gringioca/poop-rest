@@ -25,7 +25,7 @@ mod tests {
     use tower::ServiceExt;
 
     #[tokio::test]
-    async fn custom_endpoint_not_implemented_response() {
+    async fn attributes_endpoint_not_implemented_response() {
         let path_str = "/api/attributes";
         let (app, _) = router().split_for_parts();
         let response = app

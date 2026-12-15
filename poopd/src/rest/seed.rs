@@ -76,3 +76,34 @@ pub(crate) fn router() -> OpenApiRouter {
     // Axum captures the format suffix as part of the seed path parameter.
     OpenApiRouter::with_openapi(SeedApiDoc::openapi()).routes(routes!(seed))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use axum::{
+        body::Body,
+        http::{Request, StatusCode},
+    };
+    use tower::ServiceExt;
+
+    #[tokio::test]
+    async fn seed_routes_preserve_responses() {
+        let (app, _) = router().split_for_parts();
+        for (path, expected) in [
+            ("/api/seed/example", StatusCode::NOT_IMPLEMENTED),
+            ("/api/seed/example.json", StatusCode::NOT_IMPLEMENTED),
+            ("/api/seed/example.svg", StatusCode::NOT_IMPLEMENTED),
+            ("/api/seed/example.png", StatusCode::NOT_IMPLEMENTED),
+            ("/api/seed/.json", StatusCode::NOT_FOUND),
+            ("/api/seed/.svg", StatusCode::NOT_FOUND),
+            ("/api/seed/.png", StatusCode::NOT_FOUND),
+        ] {
+            let response = app
+                .clone()
+                .oneshot(Request::builder().uri(path).body(Body::empty()).unwrap())
+                .await
+                .unwrap();
+            assert_eq!(response.status(), expected, "{path}");
+        }
+    }
+}
