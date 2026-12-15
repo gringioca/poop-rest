@@ -1,9 +1,9 @@
 use axum::{
-    Extension, Router,
+    Router,
     http::StatusCode,
     response::{IntoResponse, Response},
 };
-use std::{net::SocketAddr, sync::Arc};
+use std::net::SocketAddr;
 use tokio::net::TcpListener;
 
 mod attributes;
@@ -21,7 +21,7 @@ pub async fn http_listener(socket_address: SocketAddr) -> std::io::Result<TcpLis
     TcpListener::bind(socket_address).await
 }
 
-pub(crate) fn http_router() -> Router {
+pub(crate) fn http_router() -> Result<Router, Box<dyn std::error::Error>> {
     let (router, doc) = openapi::router()
         .merge(attributes::router())
         .merge(custom::router())
@@ -30,7 +30,7 @@ pub(crate) fn http_router() -> Router {
         .merge(seed::router())
         .split_for_parts();
 
-    router.layer(Extension(Arc::new(doc)))
+    openapi::with_document(router, doc)
 }
 
 #[cfg(test)]
@@ -45,6 +45,7 @@ mod tests {
     #[tokio::test]
     async fn assembled_openapi_preserves_metadata_and_routes() {
         let response = http_router()
+            .unwrap()
             .oneshot(
                 Request::builder()
                     .uri("/api/openapi.json")
@@ -61,7 +62,7 @@ mod tests {
             "An API for generating poop emojis."
         );
         assert_eq!(doc["info"]["version"], env!("CARGO_PKG_VERSION"));
-        assert_eq!(doc["info"]["contact"]["name"], "André Alves");
+        assert_eq!(doc["info"]["contact"]["name"], "gringioca");
         assert_eq!(doc["info"]["license"]["name"], "MIT");
         for path in ["/api/openapi.json", "/api/openapi.yaml", "/api/attributes"] {
             assert!(doc["paths"][path]["get"].is_object());

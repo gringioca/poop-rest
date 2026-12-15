@@ -1,9 +1,4 @@
-use std::sync::Arc;
-
-use axum::{
-    Extension, Json,
-    http::{StatusCode, header::CONTENT_TYPE},
-};
+use axum::{Extension, body::Bytes, http::header::CONTENT_TYPE};
 use utoipa::{OpenApi, openapi::OpenApi as Document};
 use utoipa_axum::{router::OpenApiRouter, routes};
 
@@ -13,25 +8,42 @@ use utoipa_axum::{router::OpenApiRouter, routes};
         title = "poop.rest",
         description = "An API for generating poop emojis.",
         version = env!("CARGO_PKG_VERSION"),
-        contact(name = "André Alves", email = "andre@alves.me", url = "https://poop.rest"),
+        contact(name = "gringioca", email = "gringioca@alves.me", url = "https://poop.rest"),
         license(name = "MIT")
     ),
     servers((url = "https://poop.rest"))
 )]
 struct ApiDoc;
 
+#[derive(Clone)]
+struct SerializedDocument {
+    json: Bytes,
+    yaml: Bytes,
+}
+
 #[utoipa::path(get, path = "/api/openapi.json", responses((status = 200, description = "OpenAPI document", content_type = "application/json")))]
-async fn openapi_json(Extension(doc): Extension<Arc<Document>>) -> Json<Document> {
-    Json((*doc).clone())
+async fn openapi_json(
+    Extension(doc): Extension<SerializedDocument>,
+) -> ([(axum::http::HeaderName, &'static str); 1], Bytes) {
+    ([(CONTENT_TYPE, "application/json")], doc.json)
 }
 
 #[utoipa::path(get, path = "/api/openapi.yaml", responses((status = 200, description = "OpenAPI document", content_type = "application/yaml")))]
 async fn openapi_yaml(
-    Extension(doc): Extension<Arc<Document>>,
-) -> Result<([(axum::http::HeaderName, &'static str); 1], String), StatusCode> {
-    doc.to_yaml()
-        .map(|yaml| ([(CONTENT_TYPE, "application/yaml")], yaml))
-        .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)
+    Extension(doc): Extension<SerializedDocument>,
+) -> ([(axum::http::HeaderName, &'static str); 1], Bytes) {
+    ([(CONTENT_TYPE, "application/yaml")], doc.yaml)
+}
+
+pub(super) fn with_document(
+    router: axum::Router,
+    doc: Document,
+) -> Result<axum::Router, Box<dyn std::error::Error>> {
+    let document = SerializedDocument {
+        json: Bytes::from(doc.to_json()?),
+        yaml: Bytes::from(doc.to_yaml()?),
+    };
+    Ok(router.layer(Extension(document)))
 }
 
 pub(super) fn router() -> OpenApiRouter {
@@ -45,14 +57,14 @@ mod tests {
     use super::*;
     use axum::{
         body::{Body, to_bytes},
-        http::Request,
+        http::{Request, StatusCode},
     };
     use tower::ServiceExt;
 
     #[tokio::test]
     async fn documentation_routes_serve_injected_document() {
         let (app, doc) = router().split_for_parts();
-        let app = app.layer(Extension(Arc::new(doc)));
+        let app = with_document(app, doc).unwrap();
         let mut documents = Vec::new();
         for (path, content_type) in [
             ("/api/openapi.json", "application/json"),
@@ -81,9 +93,9 @@ mod tests {
             "An API for generating poop emojis."
         );
         assert_eq!(doc["info"]["version"], env!("CARGO_PKG_VERSION"));
-        assert_eq!(doc["info"]["contact"]["name"], "André Alves");
+        assert_eq!(doc["info"]["contact"]["name"], "gringioca");
+        assert_eq!(doc["info"]["contact"]["email"], "gringioca@alves.me");
         assert_eq!(doc["info"]["contact"]["url"], "https://poop.rest");
-        assert!(doc["info"]["contact"].get("email").is_none());
         assert_eq!(doc["info"]["license"]["name"], "MIT");
         assert_eq!(doc["servers"][0]["url"], "https://poop.rest");
         for path in ["/api/openapi.json", "/api/openapi.yaml"] {

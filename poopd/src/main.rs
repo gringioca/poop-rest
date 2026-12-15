@@ -6,7 +6,7 @@ mod rest;
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let http_listener = rest::http_listener((Ipv6Addr::LOCALHOST, 3000).into()).await?;
 
-    axum::serve(http_listener, rest::http_router()).await?;
+    axum::serve(http_listener, rest::http_router()?).await?;
     Ok(())
 }
 
@@ -21,7 +21,7 @@ mod tests {
 
     #[tokio::test]
     async fn api_routes_return_not_implemented() {
-        let app = rest::http_router();
+        let app = rest::http_router().unwrap();
         for base in ["random", "custom", "daily", "seed/example", "seed/a.b"] {
             for suffix in ["", ".json", ".svg", ".png"] {
                 let path = format!("/api/{base}{suffix}");
@@ -64,6 +64,7 @@ mod tests {
     #[tokio::test]
     async fn openapi_documents_all_operations() {
         let response = rest::http_router()
+            .unwrap()
             .oneshot(
                 Request::builder()
                     .uri("/api/openapi.json")
@@ -89,7 +90,7 @@ mod tests {
 
     #[tokio::test]
     async fn openapi_yaml_matches_json() {
-        let app = rest::http_router();
+        let app = rest::http_router().unwrap();
         let response = app
             .clone()
             .oneshot(
