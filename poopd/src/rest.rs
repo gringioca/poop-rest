@@ -22,6 +22,11 @@ pub async fn http_listener(socket_address: SocketAddr) -> std::io::Result<TcpLis
 }
 
 pub(crate) fn http_router() -> Result<Router, Box<dyn std::error::Error>> {
+    let (router, doc) = assembled_api();
+    openapi::with_document(router, doc)
+}
+
+pub(crate) fn assembled_api() -> (Router, utoipa::openapi::OpenApi) {
     let (router, doc) = openapi::router()
         .merge(attributes::router())
         .merge(custom::router())
@@ -30,7 +35,7 @@ pub(crate) fn http_router() -> Result<Router, Box<dyn std::error::Error>> {
         .merge(seed::router())
         .split_for_parts();
 
-    openapi::with_document(router, doc)
+    (router, doc)
 }
 
 #[cfg(test)]
@@ -44,6 +49,7 @@ mod tests {
 
     #[tokio::test]
     async fn assembled_openapi_preserves_metadata_and_routes() {
+        let (_, assembled) = assembled_api();
         let response = http_router()
             .unwrap()
             .oneshot(
@@ -56,6 +62,7 @@ mod tests {
             .unwrap();
         let body = to_bytes(response.into_body(), usize::MAX).await.unwrap();
         let doc: serde_json::Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(doc, serde_json::to_value(assembled).unwrap());
         assert_eq!(doc["info"]["title"], "poop.rest");
         assert_eq!(
             doc["info"]["description"],

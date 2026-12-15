@@ -1,10 +1,23 @@
-use std::net::Ipv6Addr;
+use clap::Parser;
+use std::net::SocketAddr;
 
+mod config;
 mod rest;
+use config::{Command, Config};
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let http_listener = rest::http_listener((Ipv6Addr::LOCALHOST, 3000).into()).await?;
+    let config = Config::parse();
+    if let Some(command) = config.command {
+        let (_, document) = rest::assembled_api();
+        let output = match command {
+            Command::OpenapiJson => document.to_json()?,
+            Command::Openapi | Command::OpenapiYaml | Command::OpenapiYml => document.to_yaml()?,
+        };
+        println!("{output}");
+        return Ok(());
+    }
+    let http_listener = rest::http_listener(SocketAddr::new(config.ip, config.port)).await?;
 
     axum::serve(http_listener, rest::http_router()?).await?;
     Ok(())
