@@ -36,7 +36,7 @@ mod tests {
     #[tokio::test]
     async fn api_routes_return_not_implemented() {
         let app = rest::http_router().unwrap();
-        for base in ["random", "custom", "daily", "seed/example", "seed/a.b"] {
+        for base in ["random", "custom", "daily", "seed/example"] {
             for suffix in ["", ".json", ".svg", ".png"] {
                 let path = format!("/api/{base}{suffix}");
                 let response = app
@@ -54,14 +54,14 @@ mod tests {
                 );
             }
         }
-        for suffix in [".json", ".svg", ".png"] {
-            let path = format!("/api/seed/{suffix}");
+        for seed in [".json", ".svg", ".png", "a.b"] {
+            let path = format!("/api/seed/{seed}");
             let response = app
                 .clone()
                 .oneshot(Request::builder().uri(&path).body(Body::empty()).unwrap())
                 .await
                 .unwrap();
-            assert_eq!(response.status(), StatusCode::NOT_FOUND, "{path}");
+            assert_eq!(response.status(), StatusCode::BAD_REQUEST, "{path}");
         }
         let response = app
             .oneshot(
@@ -98,6 +98,13 @@ mod tests {
                     "{path}"
                 );
             }
+        }
+        for suffix in ["", ".json", ".svg", ".png"] {
+            let path = format!("/api/seed/{{seed}}{suffix}");
+            assert!(
+                spec["paths"][&path]["get"]["responses"]["400"].is_object(),
+                "{path}"
+            );
         }
         assert!(spec["paths"]["/api/attributes"]["get"]["responses"]["501"].is_object());
     }
