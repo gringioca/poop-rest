@@ -107,32 +107,30 @@ mod tests {
         body::Body,
         http::{Request, StatusCode},
     };
+    use rstest::rstest;
     use tower::ServiceExt;
 
+    #[rstest]
+    #[case("/api/seed/example", StatusCode::NOT_IMPLEMENTED)]
+    #[case("/api/seed/example.json", StatusCode::NOT_IMPLEMENTED)]
+    #[case("/api/seed/example.svg", StatusCode::NOT_IMPLEMENTED)]
+    #[case("/api/seed/example.png", StatusCode::NOT_IMPLEMENTED)]
+    #[case("/api/seed/a.b.json", StatusCode::NOT_IMPLEMENTED)]
+    #[case("/api/seed/a.b.svg", StatusCode::NOT_IMPLEMENTED)]
+    #[case("/api/seed/a.b.png", StatusCode::NOT_IMPLEMENTED)]
+    #[case("/api/seed/.json", StatusCode::BAD_REQUEST)]
+    #[case("/api/seed/.svg", StatusCode::BAD_REQUEST)]
+    #[case("/api/seed/.png", StatusCode::BAD_REQUEST)]
+    #[case("/api/seed/example.txt", StatusCode::BAD_REQUEST)]
+    #[case("/api/seed/example.", StatusCode::BAD_REQUEST)]
+    #[case("/api/seed/example.JSON", StatusCode::BAD_REQUEST)]
     #[tokio::test]
-    async fn seed_routes_preserve_responses() {
+    async fn seed_routes_preserve_responses(#[case] path: &str, #[case] expected: StatusCode) {
         let (app, _) = router().split_for_parts();
-        for (path, expected) in [
-            ("/api/seed/example", StatusCode::NOT_IMPLEMENTED),
-            ("/api/seed/example.json", StatusCode::NOT_IMPLEMENTED),
-            ("/api/seed/example.svg", StatusCode::NOT_IMPLEMENTED),
-            ("/api/seed/example.png", StatusCode::NOT_IMPLEMENTED),
-            ("/api/seed/a.b.json", StatusCode::NOT_IMPLEMENTED),
-            ("/api/seed/a.b.svg", StatusCode::NOT_IMPLEMENTED),
-            ("/api/seed/a.b.png", StatusCode::NOT_IMPLEMENTED),
-            ("/api/seed/.json", StatusCode::BAD_REQUEST),
-            ("/api/seed/.svg", StatusCode::BAD_REQUEST),
-            ("/api/seed/.png", StatusCode::BAD_REQUEST),
-            ("/api/seed/example.txt", StatusCode::BAD_REQUEST),
-            ("/api/seed/example.", StatusCode::BAD_REQUEST),
-            ("/api/seed/example.JSON", StatusCode::BAD_REQUEST),
-        ] {
-            let response = app
-                .clone()
-                .oneshot(Request::builder().uri(path).body(Body::empty()).unwrap())
-                .await
-                .unwrap();
-            assert_eq!(response.status(), expected, "{path}");
-        }
+        let response = app
+            .oneshot(Request::builder().uri(path).body(Body::empty()).unwrap())
+            .await
+            .unwrap();
+        assert_eq!(response.status(), expected, "{path}");
     }
 }
