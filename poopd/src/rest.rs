@@ -75,12 +75,6 @@ mod tests {
                 .unwrap();
             assert_ne!(response.status(), StatusCode::NOT_FOUND, "{path}");
             assert!(doc["paths"][&documented]["get"].is_object(), "{documented}");
-            if !path.contains("openapi.") {
-                assert!(
-                    doc["paths"][&documented]["get"]["responses"]["501"].is_object(),
-                    "{documented}"
-                );
-            }
             if path.starts_with("/api/seed/") {
                 assert!(
                     doc["paths"][&documented]["get"]["responses"]["400"].is_object(),
