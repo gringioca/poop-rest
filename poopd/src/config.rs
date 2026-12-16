@@ -18,17 +18,13 @@ pub(crate) struct Config {
 
 #[derive(Debug, Subcommand)]
 pub(crate) enum Command {
-    /// Print the OpenAPI document as YAML.
-    Openapi,
-    /// Print the OpenAPI document as JSON.
     #[command(name = "openapi.json")]
     OpenapiJson,
-    /// Print the OpenAPI document as YAML.
-    #[command(name = "openapi.yaml")]
+    #[command(
+        name = "openapi",
+        visible_aliases = ["openapi.yaml", "openapi.yml"]
+    )]
     OpenapiYaml,
-    /// Print the OpenAPI document as YAML.
-    #[command(name = "openapi.yml")]
-    OpenapiYml,
 }
 
 #[cfg(test)]

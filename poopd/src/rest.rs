@@ -3,8 +3,6 @@ use axum::{
     http::StatusCode,
     response::{IntoResponse, Response},
 };
-use std::net::SocketAddr;
-use tokio::net::TcpListener;
 
 mod attributes;
 mod custom;
@@ -13,12 +11,8 @@ mod openapi;
 mod random;
 mod seed;
 
-pub(crate) fn not_implemented_response() -> Response {
+fn not_implemented_response() -> Response {
     StatusCode::NOT_IMPLEMENTED.into_response()
-}
-
-pub async fn http_listener(socket_address: SocketAddr) -> std::io::Result<TcpListener> {
-    TcpListener::bind(socket_address).await
 }
 
 pub(crate) fn http_router() -> Result<Router, Box<dyn std::error::Error>> {
@@ -27,15 +21,13 @@ pub(crate) fn http_router() -> Result<Router, Box<dyn std::error::Error>> {
 }
 
 pub(crate) fn assembled_api() -> (Router, utoipa::openapi::OpenApi) {
-    let (router, doc) = openapi::router()
+    openapi::router()
         .merge(attributes::router())
         .merge(custom::router())
         .merge(daily::router())
         .merge(random::router())
         .merge(seed::router())
-        .split_for_parts();
-
-    (router, doc)
+        .split_for_parts()
 }
 
 #[cfg(test)]
@@ -43,15 +35,60 @@ mod tests {
     use super::*;
     use axum::{
         body::{Body, to_bytes},
-        http::Request,
+        http::{Request, StatusCode},
     };
     use tower::ServiceExt;
 
     #[tokio::test]
-    async fn assembled_openapi_preserves_metadata_and_routes() {
+    async fn assembled_api_preserves_metadata_and_registers_routes() {
+        let (_, original) = openapi::router().split_for_parts();
         let (_, assembled) = assembled_api();
-        let response = http_router()
-            .unwrap()
+        let original = serde_json::to_value(original).unwrap();
+        let doc = serde_json::to_value(&assembled).unwrap();
+        assert_eq!(doc["info"], original["info"]);
+        assert_eq!(doc["servers"], original["servers"]);
+
+        let mut routes = vec![
+            (
+                "/api/openapi.json".to_owned(),
+                "/api/openapi.json".to_owned(),
+            ),
+            (
+                "/api/openapi.yaml".to_owned(),
+                "/api/openapi.yaml".to_owned(),
+            ),
+            ("/api/attributes".to_owned(), "/api/attributes".to_owned()),
+        ];
+        for base in ["random", "custom", "daily", "seed/example"] {
+            for suffix in ["", ".json", ".svg", ".png"] {
+                let path = format!("/api/{base}{suffix}");
+                let documented = path.replace("seed/example", "seed/{seed}");
+                routes.push((path, documented));
+            }
+        }
+        let app = http_router().unwrap();
+        for (path, documented) in routes {
+            let response = app
+                .clone()
+                .oneshot(Request::builder().uri(&path).body(Body::empty()).unwrap())
+                .await
+                .unwrap();
+            assert_ne!(response.status(), StatusCode::NOT_FOUND, "{path}");
+            assert!(doc["paths"][&documented]["get"].is_object(), "{documented}");
+            if !path.contains("openapi.") {
+                assert!(
+                    doc["paths"][&documented]["get"]["responses"]["501"].is_object(),
+                    "{documented}"
+                );
+            }
+            if path.starts_with("/api/seed/") {
+                assert!(
+                    doc["paths"][&documented]["get"]["responses"]["400"].is_object(),
+                    "{documented}"
+                );
+            }
+        }
+        let response = app
             .oneshot(
                 Request::builder()
                     .uri("/api/openapi.json")
@@ -61,18 +98,9 @@ mod tests {
             .await
             .unwrap();
         let body = to_bytes(response.into_body(), usize::MAX).await.unwrap();
-        let doc: serde_json::Value = serde_json::from_slice(&body).unwrap();
-        assert_eq!(doc, serde_json::to_value(assembled).unwrap());
-        assert_eq!(doc["info"]["title"], "poop.rest");
         assert_eq!(
-            doc["info"]["description"],
-            "An API for generating poop emojis."
+            serde_json::from_slice::<serde_json::Value>(&body).unwrap(),
+            doc
         );
-        assert_eq!(doc["info"]["version"], env!("CARGO_PKG_VERSION"));
-        assert_eq!(doc["info"]["contact"]["name"], "gringioca");
-        assert_eq!(doc["info"]["license"]["name"], "MIT");
-        for path in ["/api/openapi.json", "/api/openapi.yaml", "/api/attributes"] {
-            assert!(doc["paths"][path]["get"].is_object());
-        }
     }
 }
