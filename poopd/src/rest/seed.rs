@@ -104,7 +104,7 @@ pub(super) fn router() -> OpenApiRouter {
 mod tests {
     use super::*;
     use axum::{
-        body::Body,
+        body::{Body, to_bytes},
         http::{Request, StatusCode},
     };
     use rstest::rstest;
@@ -122,6 +122,7 @@ mod tests {
     #[case("/api/seed/.json", StatusCode::BAD_REQUEST)]
     #[case("/api/seed/.svg", StatusCode::BAD_REQUEST)]
     #[case("/api/seed/.png", StatusCode::BAD_REQUEST)]
+    #[case("/api/seed/a.b", StatusCode::BAD_REQUEST)]
     #[case("/api/seed/example.txt", StatusCode::BAD_REQUEST)]
     #[case("/api/seed/example.", StatusCode::BAD_REQUEST)]
     #[tokio::test]
@@ -132,5 +133,14 @@ mod tests {
             .await
             .unwrap();
         assert_eq!(response.status(), expected, "{path}");
+        if expected == StatusCode::NOT_IMPLEMENTED {
+            assert!(
+                to_bytes(response.into_body(), usize::MAX)
+                    .await
+                    .unwrap()
+                    .is_empty(),
+                "{path}"
+            );
+        }
     }
 }
