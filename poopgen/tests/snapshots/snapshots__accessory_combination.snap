@@ -1,0 +1,51 @@
+---
+source: poopgen/tests/snapshots.rs
+assertion_line: 62
+expression: "render_svg(&attributes, &options).unwrap()"
+---
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+<g transform="translate(200 200) rotate(0) scale(1.00 1.00)">
+<g class="body">
+<path d="M -46 -37 C -61 -47 -52 -66 -30 -73 C -10 -80 10 -77 -2 -101 C 23 -100 37 -81 24 -64 C 21 -60 17 -56 12 -54 C 39 -56 57 -52 46 -37 C 65 -43 89 -4 76 17 C 100 11 112 27 112 57 C 112 83 92 94 60 94 H -60 C -92 94 -112 83 -112 57 C -112 27 -100 11 -76 17 C -89 -4 -65 -43 -46 -37 Z" fill="hsl(25, 60%, 40%)" />
+<path d="M -46 -37 C -61 -47 -52 -66 -30 -73 C -10 -80 10 -77 -2 -101 C 23 -100 37 -81 24 -64 C 21 -60 17 -56 12 -54 C 39 -56 57 -52 46 -37 C 65 -43 89 -4 76 17 Q 0 37 -76 17 C -89 -4 -65 -43 -46 -37 Z" fill="hsl(25, 60%, 48%)" />
+<path d="M -46 -37 C -61 -47 -52 -66 -30 -73 C -10 -80 10 -77 -2 -101 C 23 -100 37 -81 24 -64 C 21 -60 17 -56 12 -54 C 39 -56 57 -52 46 -37 Q 0 -17 -46 -37 Z" fill="hsl(25, 60%, 55%)" />
+<path d="M -106 58 C -98 77 -79 84 -53 84 H 53 C 79 84 98 77 106 58 C 106 79 87 90 60 90 H -60 C -87 90 -106 79 -106 58 Z" fill="hsl(25, 60%, 22%)" opacity=".25"/>
+<path d="M -36 -49 C -37 -58 -26 -65 -15 -65 C -19 -61 -28 -59 -36 -49 Z" fill="hsl(25, 60%, 77%)" opacity=".55"/>
+<path d="M 6 -93 Q 23 -83 15 -71 Q 16 -83 6 -93 Z" fill="hsl(25, 60%, 77%)" opacity=".62"/>
+<path d="M -46 -37 C -61 -47 -52 -66 -30 -73 C -10 -80 10 -77 -2 -101 C 23 -100 37 -81 24 -64 C 21 -60 17 -56 12 -54 C 39 -56 57 -52 46 -37 C 65 -43 89 -4 76 17 C 100 11 112 27 112 57 C 112 83 92 94 60 94 H -60 C -92 94 -112 83 -112 57 C -112 27 -100 11 -76 17 C -89 -4 -65 -43 -46 -37 Z" fill="none" stroke="hsl(25, 60%, 22%)" stroke-width="4" stroke-linejoin="round"/>
+</g>
+<g class="eye" transform="translate(-38.00 14) scale(1.00 1.00)">
+<ellipse rx="13.5" ry="14" fill="#fff8eb" stroke="#4a2a23" stroke-width="2.6" stroke-linejoin="round"/>
+<circle class="pupil" cx="1.10" cy="1.40" r="5.80" fill="#24191b"/>
+<circle cx="-0.70" cy="-0.75" r="1.86" fill="#fff8eb"/>
+</g>
+<g class="eye" transform="translate(38.00 14) scale(1.00 1.00)">
+<ellipse rx="13.5" ry="14" fill="#fff8eb" stroke="#4a2a23" stroke-width="2.6" stroke-linejoin="round"/>
+<circle class="pupil" cx="1.10" cy="1.40" r="5.80" fill="#24191b"/>
+<circle cx="-0.70" cy="-0.75" r="1.86" fill="#fff8eb"/>
+</g>
+<g class="mouth" transform="translate(0 64) scale(1.00 1.00)" stroke-linecap="round" stroke-linejoin="round">
+<path d="M -31 -7 Q 0 5 31 -7 C 24 7 15 15 0 15 S -24 7 -31 -7 Z" fill="#3c2023" stroke="#4a2520" stroke-width="2.4"/>
+<path d="M -15 10 Q 0 2 15 10 Q 0 18 -15 10 Z" fill="#ec8a81"/>
+</g>
+<g class="top-hat" transform="translate(8 -89) rotate(-8)" stroke="#251e2b" stroke-width="3" stroke-linejoin="round">
+<path d="M -24 0 L -28 -29 Q 0 -37 28 -29 L 24 0 Z" fill="#493b55"/>
+<path d="M -25 -10 Q 0 -5 25 -10 L 24 2 H -24 Z" fill="#c14d64"/>
+<path d="M -29 0 Q 0 5 29 0 C 45 -4 47 5 33 9 Q 0 18 -33 9 C -47 5 -45 -4 -29 0 Z" fill="#342b40"/>
+<path d="M -20 -24 Q -14 -26 -8 -26" fill="none" stroke="#8f789a" stroke-linecap="round"/>
+</g>
+<g class="glasses" transform="translate(0 14)" stroke="#332534" stroke-width="3.2" stroke-linecap="round">
+<path d="M -62.00 -7 L -56.00 -3 M -20.00 -2 Q 0 -7 20.00 -2 M 56.00 -3 L 62.00 -7" fill="none"/>
+<rect x="-56.00" y="-15.50" width="36.00" height="31.00" rx="10" fill="#bfe5ed" fill-opacity=".24"/>
+<rect x="20.00" y="-15.50" width="36.00" height="31.00" rx="10" fill="#bfe5ed" fill-opacity=".24"/>
+</g>
+<g class="mustache" transform="translate(0 43)">
+<path d="M 0 -2 C -10 -13 -24 8 -33 -4 C -30 11 -10 8 0 2 C 10 8 30 11 33 -4 C 24 8 10 -13 0 -2 Z" fill="#352530" stroke="#bb8f7e" stroke-width="1.4"/>
+</g>
+<g class="bow-tie" transform="translate(0 96)" stroke="#4e2a53" stroke-width="3" stroke-linejoin="round">
+<path d="M 0 -3 L -23 -12 Q -30 -13 -30 -6 V 7 Q -30 13 -24 12 L 0 5 L 24 12 Q 30 13 30 7 V -6 Q 30 -13 23 -12 Z" fill="#ae549b"/>
+<path d="M -8 0 L -20 -4 M 8 0 L 20 -4" fill="none" stroke="#e595c6" stroke-linecap="round" stroke-width="2"/>
+<rect x="-7" y="-7" width="14" height="14" rx="4" fill="#d577b5"/>
+</g>
+</g>
+</svg>

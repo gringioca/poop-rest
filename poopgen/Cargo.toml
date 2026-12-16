@@ -2,10 +2,19 @@
 name = "poopgen"
 version.workspace = true
 edition.workspace = true
-description = "Generates poop emoji images"
+description = "Deterministic procedural poop emoji SVGs"
 authors.workspace = true
 license.workspace = true
 repository.workspace = true
-readme.workspace = true
+readme = "README.md"
 
 [dependencies]
+serde = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+rstest = { version = "0.26", default-features = false }
+serde_json = "1"
+insta = { version = "1", default-features = false }
+proptest = { version = "1", default-features = false, features = ["std"] }
+roxmltree = "0.21"
+usvg = { version = "0.47", default-features = false }

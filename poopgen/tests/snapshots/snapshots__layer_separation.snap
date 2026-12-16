@@ -1,0 +1,38 @@
+---
+source: poopgen/tests/snapshots.rs
+assertion_line: 62
+expression: "render_svg(&attributes, &options).unwrap()"
+---
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+<g transform="translate(200 200) rotate(0) scale(1.00 1.00)">
+<g class="body">
+<path d="M -46 -37 C -61 -47 -52 -66 -30 -73 C -10 -80 10 -77 -2 -101 C 23 -100 37 -81 24 -64 C 21 -60 17 -56 12 -54 C 39 -56 57 -52 46 -37 C 65 -43 69 -26 56 -19 C 75 -25 79 -8 66 -1 C 85 -7 89 10 76 17 C 100 11 112 27 112 57 C 112 83 92 94 60 94 H -60 C -92 94 -112 83 -112 57 C -112 27 -100 11 -76 17 C -89 10 -85 -7 -66 -1 C -79 -8 -75 -25 -56 -19 C -69 -26 -65 -43 -46 -37 Z" fill="hsl(25, 60%, 40%)" />
+<path d="M -46 -37 C -61 -47 -52 -66 -30 -73 C -10 -80 10 -77 -2 -101 C 23 -100 37 -81 24 -64 C 21 -60 17 -56 12 -54 C 39 -56 57 -52 46 -37 C 65 -43 69 -26 56 -19 C 75 -25 79 -8 66 -1 C 85 -7 89 10 76 17 Q 0 37 -76 17 C -89 10 -85 -7 -66 -1 C -79 -8 -75 -25 -56 -19 C -69 -26 -65 -43 -46 -37 Z" fill="hsl(25, 60%, 44%)" />
+<path d="M -46 -37 C -61 -47 -52 -66 -30 -73 C -10 -80 10 -77 -2 -101 C 23 -100 37 -81 24 -64 C 21 -60 17 -56 12 -54 C 39 -56 57 -52 46 -37 C 65 -43 69 -26 56 -19 C 75 -25 79 -8 66 -1 Q 0 19 -66 -1 C -79 -8 -75 -25 -56 -19 C -69 -26 -65 -43 -46 -37 Z" fill="hsl(25, 60%, 48%)" />
+<path d="M -46 -37 C -61 -47 -52 -66 -30 -73 C -10 -80 10 -77 -2 -101 C 23 -100 37 -81 24 -64 C 21 -60 17 -56 12 -54 C 39 -56 57 -52 46 -37 C 65 -43 69 -26 56 -19 Q 0 1 -56 -19 C -69 -26 -65 -43 -46 -37 Z" fill="hsl(25, 60%, 52%)" />
+<path d="M -46 -37 C -61 -47 -52 -66 -30 -73 C -10 -80 10 -77 -2 -101 C 23 -100 37 -81 24 -64 C 21 -60 17 -56 12 -54 C 39 -56 57 -52 46 -37 Q 0 -17 -46 -37 Z" fill="hsl(25, 60%, 55%)" />
+<path d="M -106 58 C -98 77 -79 84 -53 84 H 53 C 79 84 98 77 106 58 C 106 79 87 90 60 90 H -60 C -87 90 -106 79 -106 58 Z" fill="hsl(25, 60%, 22%)" opacity=".25"/>
+<path d="M -36 -49 C -37 -58 -26 -65 -15 -65 C -19 -61 -28 -59 -36 -49 Z" fill="hsl(25, 60%, 77%)" opacity=".55"/>
+<path d="M 6 -93 Q 23 -83 15 -71 Q 16 -83 6 -93 Z" fill="hsl(25, 60%, 77%)" opacity=".62"/>
+<path d="M 46 -37 Q 0 -17 -46 -37" fill="none" class="layer-line" stroke="hsl(25, 60%, 22%)" stroke-width="2.5" opacity=".66"/>
+<path d="M 56 -19 Q 0 1 -56 -19" fill="none" class="layer-line" stroke="hsl(25, 60%, 22%)" stroke-width="2.5" opacity=".66"/>
+<path d="M 66 -1 Q 0 19 -66 -1" fill="none" class="layer-line" stroke="hsl(25, 60%, 22%)" stroke-width="2.5" opacity=".66"/>
+<path d="M 76 17 Q 0 37 -76 17" fill="none" class="layer-line" stroke="hsl(25, 60%, 22%)" stroke-width="2.5" opacity=".66"/>
+<path d="M -46 -37 C -61 -47 -52 -66 -30 -73 C -10 -80 10 -77 -2 -101 C 23 -100 37 -81 24 -64 C 21 -60 17 -56 12 -54 C 39 -56 57 -52 46 -37 C 65 -43 69 -26 56 -19 C 75 -25 79 -8 66 -1 C 85 -7 89 10 76 17 C 100 11 112 27 112 57 C 112 83 92 94 60 94 H -60 C -92 94 -112 83 -112 57 C -112 27 -100 11 -76 17 C -89 10 -85 -7 -66 -1 C -79 -8 -75 -25 -56 -19 C -69 -26 -65 -43 -46 -37 Z" fill="none" stroke="hsl(25, 60%, 22%)" stroke-width="4" stroke-linejoin="round"/>
+</g>
+<g class="eye" transform="translate(-38.00 14) scale(1.00 1.00)">
+<ellipse rx="13.5" ry="14" fill="#fff8eb" stroke="#4a2a23" stroke-width="2.6" stroke-linejoin="round"/>
+<circle class="pupil" cx="1.10" cy="1.40" r="5.80" fill="#24191b"/>
+<circle cx="-0.70" cy="-0.75" r="1.86" fill="#fff8eb"/>
+</g>
+<g class="eye" transform="translate(38.00 14) scale(1.00 1.00)">
+<ellipse rx="13.5" ry="14" fill="#fff8eb" stroke="#4a2a23" stroke-width="2.6" stroke-linejoin="round"/>
+<circle class="pupil" cx="1.10" cy="1.40" r="5.80" fill="#24191b"/>
+<circle cx="-0.70" cy="-0.75" r="1.86" fill="#fff8eb"/>
+</g>
+<g class="mouth" transform="translate(0 54) scale(1.00 1.00)" stroke-linecap="round" stroke-linejoin="round">
+<path d="M -31 -7 Q 0 5 31 -7 C 24 7 15 15 0 15 S -24 7 -31 -7 Z" fill="#3c2023" stroke="#4a2520" stroke-width="2.4"/>
+<path d="M -15 10 Q 0 2 15 10 Q 0 18 -15 10 Z" fill="#ec8a81"/>
+</g>
+</g>
+</svg>
