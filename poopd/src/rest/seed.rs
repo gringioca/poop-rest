@@ -17,9 +17,9 @@ enum Format {
 #[must_use]
 fn parse_seed(value: &str) -> Option<(&str, Format)> {
     let (seed, format) = match value.rsplit_once('.') {
-        Some((seed, "json")) => (seed, Format::Json),
-        Some((seed, "png")) => (seed, Format::Png),
-        Some((seed, "svg")) => (seed, Format::Svg),
+        Some((seed, ext)) if ext.eq_ignore_ascii_case("json") => (seed, Format::Json),
+        Some((seed, ext)) if ext.eq_ignore_ascii_case("png") => (seed, Format::Png),
+        Some((seed, ext)) if ext.eq_ignore_ascii_case("svg") => (seed, Format::Svg),
         Some(_) => return None,
         None => (value, Format::Default),
     };
@@ -113,6 +113,7 @@ mod tests {
     #[rstest]
     #[case("/api/seed/example", StatusCode::NOT_IMPLEMENTED)]
     #[case("/api/seed/example.json", StatusCode::NOT_IMPLEMENTED)]
+    #[case("/api/seed/example.jSoN", StatusCode::NOT_IMPLEMENTED)]
     #[case("/api/seed/example.svg", StatusCode::NOT_IMPLEMENTED)]
     #[case("/api/seed/example.png", StatusCode::NOT_IMPLEMENTED)]
     #[case("/api/seed/a.b.json", StatusCode::NOT_IMPLEMENTED)]
@@ -123,7 +124,6 @@ mod tests {
     #[case("/api/seed/.png", StatusCode::BAD_REQUEST)]
     #[case("/api/seed/example.txt", StatusCode::BAD_REQUEST)]
     #[case("/api/seed/example.", StatusCode::BAD_REQUEST)]
-    #[case("/api/seed/example.JSON", StatusCode::BAD_REQUEST)]
     #[tokio::test]
     async fn seed_routes_preserve_responses(#[case] path: &str, #[case] expected: StatusCode) {
         let (app, _) = router().split_for_parts();
