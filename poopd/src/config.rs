@@ -3,6 +3,7 @@ use std::net::IpAddr;
 
 /// API server for poop-rest.
 #[derive(Debug, Parser)]
+#[command(version)]
 pub(crate) struct Config {
     /// IP address on which to listen.
     #[arg(long, default_value = "::1")]
