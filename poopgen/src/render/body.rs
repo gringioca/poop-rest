@@ -31,7 +31,7 @@ fn tip(seam: Seam) -> String {
     )
 }
 
-fn upper_contour(seams: &[Seam], include_base: bool) -> String {
+fn contour(seams: &[Seam]) -> String {
     let mut path = tip(seams[0]);
     for pair in seams.windows(2) {
         let [upper, lower] = [pair[0], pair[1]];
@@ -49,24 +49,20 @@ fn upper_contour(seams: &[Seam], include_base: bool) -> String {
     }
 
     let last = seams[seams.len() - 1];
-    if include_base {
-        write!(
-            path,
-            " C {} {} 112 {} 112 57 C 112 83 92 94 60 94 H -60 \
-             C -92 94 -112 83 -112 57 C -112 {} {} {} {} {}",
-            last.x + 24,
-            last.y - 6,
-            last.y + 10,
-            last.y + 10,
-            -last.x - 24,
-            last.y - 6,
-            -last.x,
-            last.y,
-        )
-        .unwrap();
-    } else {
-        write!(path, " {}", last.curve()).unwrap();
-    }
+    write!(
+        path,
+        " C {} {} 112 {} 112 57 C 112 83 92 94 60 94 H -60 \
+         C -92 94 -112 83 -112 57 C -112 {} {} {} {} {}",
+        last.x + 24,
+        last.y - 6,
+        last.y + 10,
+        last.y + 10,
+        -last.x - 24,
+        last.y - 6,
+        -last.x,
+        last.y,
+    )
+    .unwrap();
 
     for pair in seams.windows(2).rev() {
         let [upper, lower] = [pair[0], pair[1]];
@@ -109,22 +105,12 @@ fn color(attributes: &Attributes, lightness: i32) -> String {
 
 pub(super) fn render(svg: &mut String, attributes: &Attributes) {
     let seams = seams(attributes.layers);
-    let outline = upper_contour(&seams, true);
+    let outline = contour(&seams);
     let lightness = i32::from(attributes.lightness);
     let base = 5 + lightness * 89 / 100;
-    let top = base + (100 - base) / 4;
     let edge = color(attributes, base * 57 / 100);
     svg.push_str("<g class=\"body\">\n");
     path(svg, &outline, &color(attributes, base), "");
-    for count in (1..=seams.len()).rev() {
-        let shade = top - (top - base) * (count as i32 - 1) / seams.len() as i32;
-        path(
-            svg,
-            &upper_contour(&seams[..count], false),
-            &color(attributes, shade),
-            "",
-        );
-    }
 
     path(
         svg,
@@ -133,7 +119,8 @@ pub(super) fn render(svg: &mut String, attributes: &Attributes) {
         &edge,
         r#"opacity=".25""#,
     );
-    let gloss = color(attributes, top + (100 - top) / 2);
+    let gloss_base = base + (100 - base) / 4;
+    let gloss = color(attributes, gloss_base + (100 - gloss_base) / 2);
     let seam = seams[0];
     let glint = format!(
         "M -36 {} C -37 {} -26 {} -15 {} C -19 {} -28 {} -36 {} Z",

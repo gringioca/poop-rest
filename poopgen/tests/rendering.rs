@@ -201,29 +201,38 @@ fn accessories_follow_paint_order_independent_of_compatible_input_order() {
 #[case(3)]
 #[case(4)]
 #[case(5)]
-fn layer_lines_and_filled_layers(#[case] layers: u8) {
-    let attributes = Attributes {
+fn body_has_one_base_fill_and_optional_layer_lines(
+    #[case] layers: u8,
+    #[values(false, true)] layer_lines: bool,
+) {
+    let svg = render(&Attributes {
         layers,
+        layer_lines,
+        hue: 205,
+        saturation: 80,
+        lightness: 70,
         ..Attributes::default()
-    };
-    let svg = render(&attributes);
+    });
     let doc = Document::parse(&svg).unwrap();
     let body = nodes(&doc, "body").next().unwrap();
-    let filled = body.children().filter(|n| {
-        n.has_tag_name("path")
-            && n.attribute("opacity").is_none()
-            && n.attribute("fill") != Some("none")
-    });
-    assert_eq!(filled.count(), usize::from(layers));
-    assert_eq!(nodes(&doc, "layer-line").count(), 0);
-    let svg = render(&Attributes {
-        layer_lines: true,
-        ..attributes
-    });
-    let doc = Document::parse(&svg).unwrap();
-    assert_eq!(nodes(&doc, "layer-line").count(), usize::from(layers - 1));
+    let fills: Vec<_> = body
+        .children()
+        .filter(|n| n.has_tag_name("path") && n.attribute("opacity").is_none())
+        .filter_map(|n| n.attribute("fill"))
+        .filter(|fill| *fill != "none")
+        .collect();
+    assert_eq!(fills, ["hsl(205, 80%, 67%)"]);
+    assert_eq!(
+        nodes(&doc, "layer-line").count(),
+        if layer_lines {
+            usize::from(layers - 1)
+        } else {
+            0
+        }
+    );
     assert!(
-        nodes(&doc, "layer-line").all(|line| line.attribute("stroke").unwrap().starts_with("hsl("))
+        nodes(&doc, "layer-line").all(|line| line.attribute("fill") == Some("none")
+            && line.attribute("stroke").unwrap().starts_with("hsl("))
     );
 }
 

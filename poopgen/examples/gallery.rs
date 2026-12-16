@@ -52,18 +52,13 @@ pre { margin: .6rem 0 0; font-size: .77rem; white-space: pre-wrap; overflow-wrap
 fn main() -> Result<(), Box<dyn Error>> {
     let mut html = String::from(HEADER);
     let default = Attributes::default();
+    let options = RenderOptions::default();
     html.push_str(r#"<section id="default"><h2>Default appearance</h2><div class="hero">"#);
-    card(
-        &mut html,
-        "Default poop",
-        &default,
-        RenderOptions::default(),
-        false,
-    )?;
+    card(&mut html, "Default poop", &default, options, false)?;
     writeln!(
         html,
         "<pre>{}</pre></div></section>",
-        serde_json::to_string_pretty(&default)?
+        metadata(&default, &options)?
     )?;
 
     html.push_str(r#"<section id="attributes"><h2>Individual attribute variations</h2>"#);
@@ -162,10 +157,23 @@ fn card(
     html.push_str(&render_svg(attributes, &options)?);
     writeln!(
         html,
-        r#"</div><span class="caption">{title}</span><details><summary>Attributes</summary><pre>{}</pre></details></article>"#,
-        serde_json::to_string_pretty(attributes)?
+        r#"</div><span class="caption">{title}</span><details><summary>Attributes and rendering options</summary><pre>{}</pre></details></article>"#,
+        metadata(attributes, &options)?
     )?;
     Ok(())
+}
+
+fn metadata(attributes: &Attributes, render_options: &RenderOptions) -> serde_json::Result<String> {
+    #[derive(serde::Serialize)]
+    struct Metadata<'a> {
+        attributes: &'a Attributes,
+        render_options: &'a RenderOptions,
+    }
+
+    serde_json::to_string_pretty(&Metadata {
+        attributes,
+        render_options,
+    })
 }
 
 fn figure(html: &mut String, title: &str, attributes: &Attributes) -> Result<(), Box<dyn Error>> {
@@ -524,4 +532,33 @@ fn combined(html: &mut String) -> Result<(), Box<dyn Error>> {
     }
     html.push_str("</div></section>\n");
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use rstest::rstest;
+    use serde_json::{Value, json};
+
+    #[rstest]
+    #[case(None, Value::Null)]
+    #[case(Some(Rgb { r: 38, g: 29, b: 47 }), json!({"r": 38, "g": 29, "b": 47}))]
+    fn card_displays_its_render_inputs(#[case] background: Option<Rgb>, #[case] expected: Value) {
+        let attributes = Attributes {
+            layers: 5,
+            ..Attributes::default()
+        };
+        let options = RenderOptions { background };
+        let mut html = String::new();
+        card(&mut html, "Preview", &attributes, options, false).unwrap();
+        assert!(html.contains(&render_svg(&attributes, &options).unwrap()));
+        let (_, details) = html
+            .split_once("<summary>Attributes and rendering options</summary><pre>")
+            .unwrap();
+        let (data, _) = details.split_once("</pre>").unwrap();
+        assert_eq!(
+            serde_json::from_str::<Value>(data).unwrap(),
+            json!({"attributes": attributes, "render_options": {"background": expected}})
+        );
+    }
 }
