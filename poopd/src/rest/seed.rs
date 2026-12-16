@@ -7,6 +7,7 @@ use axum::{
 use utoipa::OpenApi;
 use utoipa_axum::{router::OpenApiRouter, routes};
 
+#[derive(Debug, PartialEq, Eq)]
 enum Format {
     Default,
     Json,
@@ -111,20 +112,43 @@ mod tests {
     use tower::ServiceExt;
 
     #[rstest]
-    #[case("/api/seed/example", StatusCode::NOT_IMPLEMENTED)]
-    #[case("/api/seed/example.json", StatusCode::NOT_IMPLEMENTED)]
-    #[case("/api/seed/example.jSoN", StatusCode::NOT_IMPLEMENTED)]
-    #[case("/api/seed/example.svg", StatusCode::NOT_IMPLEMENTED)]
-    #[case("/api/seed/example.png", StatusCode::NOT_IMPLEMENTED)]
-    #[case("/api/seed/a.b.json", StatusCode::NOT_IMPLEMENTED)]
-    #[case("/api/seed/a.b.svg", StatusCode::NOT_IMPLEMENTED)]
-    #[case("/api/seed/a.b.png", StatusCode::NOT_IMPLEMENTED)]
-    #[case("/api/seed/.json", StatusCode::BAD_REQUEST)]
-    #[case("/api/seed/.svg", StatusCode::BAD_REQUEST)]
-    #[case("/api/seed/.png", StatusCode::BAD_REQUEST)]
-    #[case("/api/seed/a.b", StatusCode::BAD_REQUEST)]
-    #[case("/api/seed/example.txt", StatusCode::BAD_REQUEST)]
-    #[case("/api/seed/example.", StatusCode::BAD_REQUEST)]
+    #[case::default("example", Some(("example", Format::Default)))]
+    #[case::json("example.json", Some(("example", Format::Json)))]
+    #[case::json_case_insensitive("example.jSoN", Some(("example", Format::Json)))]
+    #[case::png("example.png", Some(("example", Format::Png)))]
+    #[case::svg("example.svg", Some(("example", Format::Svg)))]
+    #[case::dotted_seed_json("a.b.json", Some(("a.b", Format::Json)))]
+    #[case::dotted_seed_png("a.b.png", Some(("a.b", Format::Png)))]
+    #[case::dotted_seed_svg("a.b.svg", Some(("a.b", Format::Svg)))]
+    #[case::empty_seed_json(".json", None)]
+    #[case::empty_seed_png(".png", None)]
+    #[case::empty_seed_svg(".svg", None)]
+    #[case::unsupported_format("example.txt", None)]
+    #[case::blank_format("example.", None)]
+    #[case::empty_string("", None)]
+    #[test]
+    fn parse_seed_properly_parses_seeds(
+        #[case] raw: &str,
+        #[case] expected: Option<(&str, Format)>,
+    ) {
+        assert_eq!(parse_seed(raw), expected);
+    }
+
+    #[rstest]
+    #[case::default("/api/seed/example", StatusCode::NOT_IMPLEMENTED)]
+    #[case::json("/api/seed/example.json", StatusCode::NOT_IMPLEMENTED)]
+    #[case::json_case_insensitive("/api/seed/example.jSoN", StatusCode::NOT_IMPLEMENTED)]
+    #[case::png("/api/seed/example.png", StatusCode::NOT_IMPLEMENTED)]
+    #[case::svg("/api/seed/example.svg", StatusCode::NOT_IMPLEMENTED)]
+    #[case::dotted_seed_json("/api/seed/a.b.json", StatusCode::NOT_IMPLEMENTED)]
+    #[case::dotted_seed_png("/api/seed/a.b.png", StatusCode::NOT_IMPLEMENTED)]
+    #[case::dotted_seed_svg("/api/seed/a.b.svg", StatusCode::NOT_IMPLEMENTED)]
+    #[case::empty_seed_json("/api/seed/.json", StatusCode::BAD_REQUEST)]
+    #[case::empty_seed_png("/api/seed/.png", StatusCode::BAD_REQUEST)]
+    #[case::empty_seed_svg("/api/seed/.svg", StatusCode::BAD_REQUEST)]
+    #[case::unsupported_format("/api/seed/example.txt", StatusCode::BAD_REQUEST)]
+    #[case::blank_format("/api/seed/example.", StatusCode::BAD_REQUEST)]
+    #[case::empty_parameter("/api/seed/", StatusCode::NOT_FOUND)]
     #[tokio::test]
     async fn seed_routes_preserve_responses(#[case] path: &str, #[case] expected: StatusCode) {
         let (app, _) = router().split_for_parts();

@@ -11,7 +11,7 @@ async fn attributes() -> Response {
     not_implemented_response()
 }
 
-pub(crate) fn router() -> OpenApiRouter {
+pub(super) fn router() -> OpenApiRouter {
     OpenApiRouter::default().routes(routes!(attributes))
 }
 
