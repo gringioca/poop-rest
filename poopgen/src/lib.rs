@@ -1,14 +1,9 @@
-pub fn add(left: u64, right: u64) -> u64 {
-    left + right
-}
+#![doc = include_str!("../README.md")]
 
-#[cfg(test)]
-mod tests {
-    use super::*;
+mod attributes;
+mod error;
+mod render;
 
-    #[test]
-    fn it_works() {
-        let result = add(2, 2);
-        assert_eq!(result, 4);
-    }
-}
+pub use attributes::{Accessory, Attributes, EyeShape, MouthShape};
+pub use error::Error;
+pub use render::{RenderOptions, Rgb, render_svg};
