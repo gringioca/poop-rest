@@ -4,6 +4,9 @@
 visual attributes and optional canvas background. The library validates those
 attributes and returns the SVG as a string.
 
+`poopgen` is in early development. Its public API may have breaking changes
+before `1.0.0`.
+
 ## Render an image
 
 ```rust
