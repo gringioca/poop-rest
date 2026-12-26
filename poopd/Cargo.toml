@@ -13,7 +13,7 @@ axum = "0.8"
 clap = { version = "4", features = ["derive"] }
 tokio = { version = "1", features = ["macros", "net", "rt-multi-thread"] }
 utoipa = { version = "5", features = ["yaml"] }
-utoipa-axum = "0.2"
+utoipa-axum = "0.3"
 
 [dev-dependencies]
 rstest = "0.26"
