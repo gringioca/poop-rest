@@ -1,0 +1,34 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    commit-message:
+      prefix: build
+      include: scope
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+
+  - package-ecosystem: cargo
+    directory: /
+    commit-message:
+      prefix: build
+      include: scope
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+
+  - package-ecosystem: docker
+    directory: /poopd
+    commit-message:
+      prefix: build
+      include: scope
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
