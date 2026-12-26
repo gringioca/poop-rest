@@ -17,4 +17,4 @@ serde_json = "1"
 insta = { version = "1", default-features = false }
 proptest = { version = "1", default-features = false, features = ["std"] }
 roxmltree = "0.21"
-usvg = { version = "0.47", default-features = false }
+usvg = { version = "0.51", default-features = false }
