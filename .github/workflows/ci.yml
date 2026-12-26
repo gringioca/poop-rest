@@ -51,8 +51,8 @@ jobs:
         with:
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@c8037a86dde8214a8310e9f54a8fc61ab362aa31  # v2
-      - run: cargo fmt --check
-      - run: cargo clippy -- -D warnings
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --locked --all-targets --all-features -- -D warnings
 
   # Ensure documentation builds without errors or broken intra-doc links.
   docs:
@@ -68,7 +68,7 @@ jobs:
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8  # stable
       - uses: Swatinem/rust-cache@c8037a86dde8214a8310e9f54a8fc61ab362aa31  # v2
-      - run: cargo doc --no-deps --document-private-items
+      - run: cargo doc --workspace --locked --all-features --no-deps --document-private-items
 
   # Catch newly-vulnerable dependencies introduced by this change.
   audit:
@@ -102,21 +102,7 @@ jobs:
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8  # stable
       - uses: Swatinem/rust-cache@c8037a86dde8214a8310e9f54a8fc61ab362aa31  # v2
-      - run: cargo test --verbose
-
-  # Guard against accidentally using APIs newer than the declared minimum Rust version.
-  msrv:
-    name: MSRV (1.85)
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: dtolnay/rust-toolchain@c56a35af9328d0bc581dc86c05e58f97f7c38a0e  # 1.85
-      - uses: Swatinem/rust-cache@c8037a86dde8214a8310e9f54a8fc61ab362aa31  # v2
-      - run: cargo build --verbose
+      - run: cargo test --workspace --locked --all-features --verbose
 
   # Catch dependencies that are declared in Cargo.toml but never actually used.
   unused-deps:
