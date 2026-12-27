@@ -1,6 +1,4 @@
-use crate::render::RenderOptions;
-use crate::{Accessory, Attributes, EyeShape, MouthShape};
-use crate::{Rgb, limits};
+use crate::{Accessory, Attributes, EyeShape, MouthShape, Rgb, limits, render::RenderOptions};
 
 #[derive(Debug, Default)]
 pub struct Poop {
