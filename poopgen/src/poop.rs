@@ -111,7 +111,7 @@ impl Poop {
         self
     }
 
-    pub fn with_accesory(mut self, accessory: Accessory) -> Self {
+    pub fn with_accessory(mut self, accessory: Accessory) -> Self {
         if !self.attributes.accessories.contains(&accessory) {
             self.attributes.accessories.push(accessory);
         }
@@ -383,7 +383,7 @@ mod tests {
     }
 
     #[test]
-    fn backgroung_returns_render_option() {
+    fn background_returns_render_option() {
         let mut poop = Poop::new();
         let expected = Some(Rgb { r: 1, g: 2, b: 3 });
 
