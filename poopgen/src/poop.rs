@@ -29,6 +29,7 @@ pub struct Poop {
     render_options: RenderOptions,
 }
 
+// Constructors
 impl Poop {
     /// Creates a poop with the default attributes and a transparent background.
     pub fn new() -> Self {
@@ -36,6 +37,7 @@ impl Poop {
     }
 }
 
+// Attribute builders
 impl Poop {
     /// Sets the body width as a percentage of the nominal body width.
     ///
@@ -211,6 +213,7 @@ impl Poop {
     }
 }
 
+// Render option builders
 impl Poop {
     /// Sets the canvas background to the supplied RGB color.
     ///
@@ -227,6 +230,7 @@ impl Poop {
     }
 }
 
+// Attribute getters
 impl Poop {
     /// Returns the body width as a percentage of the nominal body width.
     pub fn width(&self) -> u8 {
@@ -316,6 +320,7 @@ impl Poop {
     }
 }
 
+// Render option getters
 impl Poop {
     /// Returns the background color, or `None` if the canvas is transparent.
     pub fn background(&self) -> Option<Rgb> {
