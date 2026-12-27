@@ -1,5 +1,6 @@
 use crate::{Accessory, Attributes, EyeShape, MouthShape, Rgb, limits, render::RenderOptions};
 
+#[must_use]
 #[derive(Debug, Default)]
 pub struct Poop {
     attributes: Attributes,
