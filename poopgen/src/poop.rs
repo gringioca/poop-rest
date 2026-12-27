@@ -101,13 +101,13 @@ impl Poop {
     }
 
     pub fn with_accessories(mut self, accessories: Vec<Accessory>) -> Self {
-        let mut valid_accessories: Vec<Accessory> = Vec::new();
+        let mut unique_accessories: Vec<Accessory> = Vec::new();
         for accessory in accessories {
-            if !valid_accessories.contains(&accessory) {
-                valid_accessories.push(accessory);
+            if !unique_accessories.contains(&accessory) {
+                unique_accessories.push(accessory);
             }
         }
-        self.attributes.accessories = valid_accessories;
+        self.attributes.accessories = unique_accessories;
         self
     }
 
@@ -634,16 +634,29 @@ mod tests {
     #[case::simple(1)]
     #[case::does_not_duplicate(3)]
     fn with_accessory_adds_accessory(#[case] iterations: usize) {
-        const RANDOM_ACCESSORY: Accessory = Accessory::ClockNecklace;
+        const TEST_ACCESSORY: Accessory = Accessory::ClockNecklace;
 
         let mut poop = Poop::new();
-        poop.attributes.accessories = vec![];
+        poop.attributes.accessories.clear();
 
         for _ in 0..iterations {
-            poop = poop.with_accesory(RANDOM_ACCESSORY);
+            poop = poop.with_accessory(TEST_ACCESSORY);
         }
 
-        assert_eq!(poop.attributes.accessories, vec![RANDOM_ACCESSORY])
+        assert_eq!(poop.attributes.accessories, vec![TEST_ACCESSORY])
+    }
+
+    #[test]
+    fn with_accessory_preserves_existing_accessories() {
+        let mut poop = Poop::new();
+        poop.attributes.accessories = vec![Accessory::Glasses];
+
+        poop = poop.with_accessory(Accessory::TopHat);
+
+        assert_eq!(
+            vec![Accessory::Glasses, Accessory::TopHat],
+            poop.attributes.accessories
+        );
     }
 
     #[test]
