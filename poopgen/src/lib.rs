@@ -2,7 +2,7 @@
 
 mod attributes;
 mod error;
-mod limits;
+pub mod limits;
 mod poop;
 mod render;
 
