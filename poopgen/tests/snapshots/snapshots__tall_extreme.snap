@@ -1,7 +1,7 @@
 ---
 source: poopgen/tests/snapshots.rs
 assertion_line: 62
-expression: "render_svg(&attributes, &options).unwrap()"
+expression: poop.to_svg()
 ---
 <svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
 <g transform="translate(200 200) rotate(-30) scale(0.60 1.40)">

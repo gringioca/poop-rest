@@ -335,14 +335,8 @@ impl Poop {
     /// Renders the poop as a standalone SVG document.
     ///
     /// Rendering is deterministic and does not modify the poop.
-    ///
-    /// # Panics
-    ///
-    /// Panics if an internal attribute violates its supported range.
-    /// This cannot occur when using the public builder API correctly.
     pub fn to_svg(&self) -> String {
         render_svg(&self.attributes, &self.render_options)
-            .expect("Poop attributes must be within their supported ranges")
     }
 }
 
@@ -819,12 +813,11 @@ mod tests {
         assert_eq!(None, poop.render_options.background);
     }
 
-    //TODO: This test is redundant once the old API is deprecated.
     #[test]
     fn to_svg_delegates_to_renderer() {
         let poop = Poop::new().with_width(120).with_eye_shape(EyeShape::Happy);
 
-        let expected = render_svg(&poop.attributes, &poop.render_options).unwrap();
+        let expected = render_svg(&poop.attributes, &poop.render_options);
 
         assert_eq!(expected, poop.to_svg());
     }

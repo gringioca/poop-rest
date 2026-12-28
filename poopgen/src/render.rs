@@ -7,7 +7,7 @@ use std::fmt::Write as _;
 
 use serde::{Deserialize, Serialize};
 
-use crate::{Attributes, Error};
+use crate::Attributes;
 
 const CANVAS: u16 = 400;
 const CENTER: u16 = CANVAS / 2;
@@ -37,8 +37,7 @@ pub struct RenderOptions {
 /// # Errors
 ///
 /// Returns an error when an attribute falls outside its valid range.
-pub fn render_svg(attributes: &Attributes, options: &RenderOptions) -> Result<String, Error> {
-    attributes.validate()?;
+pub fn render_svg(attributes: &Attributes, options: &RenderOptions) -> String {
     let mut svg = String::new();
     writeln!(
         svg,
@@ -77,7 +76,7 @@ pub fn render_svg(attributes: &Attributes, options: &RenderOptions) -> Result<St
     mouth::render(&mut svg, attributes, mouth_y);
     accessories.foreground(&mut svg, &eyes, width, height);
     svg.push_str("</g>\n</svg>\n");
-    Ok(svg)
+    svg
 }
 
 fn face_ink(attributes: &Attributes) -> &'static str {

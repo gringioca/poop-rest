@@ -1,7 +1,5 @@
 use serde::{Deserialize, Serialize};
 
-use crate::Error;
-
 /// Visual characteristics of the poop. Omitted fields deserialize to their defaults.
 ///
 /// Call [`Self::validate`] to check numeric ranges independently of rendering.
@@ -109,40 +107,5 @@ impl Default for Attributes {
             mouth_height: 100,
             accessories: Vec::new(),
         }
-    }
-}
-
-impl Attributes {
-    /// Check every numeric range.
-    ///
-    /// # Errors
-    ///
-    /// Returns [`Error::OutOfRange`] for the first invalid field in declaration order.
-    pub fn validate(&self) -> Result<(), Error> {
-        for (attribute, value, min, max) in [
-            ("width", self.width.into(), 60, 140),
-            ("height", self.height.into(), 60, 140),
-            ("layers", self.layers.into(), 2, 5),
-            ("tilt", self.tilt.into(), -30, 30),
-            ("hue", self.hue.into(), 0, 359),
-            ("saturation", self.saturation.into(), 0, 100),
-            ("lightness", self.lightness.into(), 0, 100),
-            ("eye_width", self.eye_width.into(), 50, 150),
-            ("eye_height", self.eye_height.into(), 50, 150),
-            ("eye_spacing", self.eye_spacing.into(), 60, 140),
-            ("pupil_size", self.pupil_size.into(), 50, 150),
-            ("mouth_width", self.mouth_width.into(), 50, 150),
-            ("mouth_height", self.mouth_height.into(), 50, 150),
-        ] {
-            if !(min..=max).contains(&value) {
-                return Err(Error::OutOfRange {
-                    attribute,
-                    value,
-                    min,
-                    max,
-                });
-            }
-        }
-        Ok(())
     }
 }
