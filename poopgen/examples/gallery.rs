@@ -542,4 +542,26 @@ mod tests {
             })
         );
     }
+
+    #[test]
+    fn metadata_uses_snake_case_enum_names_in_accessory_order() {
+        let poop = Poop::new()
+            .with_eye_shape(EyeShape::Sleepy)
+            .with_mouth_shape(MouthShape::TongueOut)
+            .with_accessories(vec![
+                Accessory::TopHat,
+                Accessory::ClockNecklace,
+                Accessory::Glasses,
+            ]);
+
+        let data = metadata(&poop).unwrap();
+        let data: Value = serde_json::from_str(&data).unwrap();
+        let attributes = &data["attributes"];
+        assert_eq!(attributes["eye_shape"], "sleepy");
+        assert_eq!(attributes["mouth_shape"], "tongue_out");
+        assert_eq!(
+            attributes["accessories"],
+            json!(["top_hat", "clock_necklace", "glasses"])
+        );
+    }
 }
