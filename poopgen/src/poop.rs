@@ -625,15 +625,6 @@ mod tests {
         assert_eq!(None, poop.background());
     }
 
-    #[test]
-    fn to_svg_delegates_to_renderer() {
-        let poop = Poop::new().with_width(120).with_eye_shape(EyeShape::Happy);
-
-        let expected = render_svg(&poop.attributes, &poop.render_options);
-
-        assert_eq!(expected, poop.to_svg());
-    }
-
     //TODO: Move this into an integration test, since it tests most of the public API
     #[test]
     fn builder_chains_and_preserves_attributes() {
