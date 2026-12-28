@@ -1,4 +1,6 @@
-use crate::{Accessory, Attributes, EyeShape, MouthShape, Rgb, limits, render::RenderOptions};
+use crate::{
+    Accessory, Attributes, EyeShape, MouthShape, Rgb, limits, render::RenderOptions, render_svg,
+};
 
 /// A configurable poop emoji with appearance attributes and presentation options.
 ///
@@ -325,6 +327,22 @@ impl Poop {
     /// Returns the background color, or `None` if the canvas is transparent.
     pub fn background(&self) -> Option<Rgb> {
         self.render_options.background
+    }
+}
+
+// Render images
+impl Poop {
+    /// Renders the poop as a standalone SVG document.
+    ///
+    /// Rendering is deterministic and does not modify the poop.
+    ///
+    /// # Panics
+    ///
+    /// Panics if an internal attribute violates its supported range.
+    /// This cannot occur when using the public builder API correctly.
+    pub fn to_svg(&self) -> String {
+        render_svg(&self.attributes, &self.render_options)
+            .expect("Poop attributes must be within their supported ranges")
     }
 }
 
@@ -799,6 +817,16 @@ mod tests {
         poop = poop.without_background();
 
         assert_eq!(None, poop.render_options.background);
+    }
+
+    //TODO: This test is redundant once the old API is deprecated.
+    #[test]
+    fn to_svg_delegates_to_renderer() {
+        let poop = Poop::new().with_width(120).with_eye_shape(EyeShape::Happy);
+
+        let expected = render_svg(&poop.attributes, &poop.render_options).unwrap();
+
+        assert_eq!(expected, poop.to_svg());
     }
 
     //TODO: Move this into an integration test, since it tests most of the public API
