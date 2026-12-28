@@ -9,6 +9,7 @@ authors = ["gringioca"]
 license = "MIT"
 repository = "https://github.com/gringioca/poop-rest"
 readme = "README.md"
+rust-version = "1.99"
 
 [workspace.dependencies]
 axum = "0.8"
