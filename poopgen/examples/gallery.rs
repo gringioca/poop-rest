@@ -159,6 +159,43 @@ fn card(html: &mut String, title: &str, poop: &Poop, checker: bool) -> Result<()
 }
 
 fn metadata(poop: &Poop) -> serde_json::Result<String> {
+    let eye_shape = match poop.eye_shape() {
+        EyeShape::Normal => "normal",
+        EyeShape::Happy => "happy",
+        EyeShape::Sleepy => "sleepy",
+        EyeShape::Angry => "angry",
+        EyeShape::Surprised => "surprised",
+        EyeShape::Closed => "closed",
+        EyeShape::Crossed => "crossed",
+    };
+    let mouth_shape = match poop.mouth_shape() {
+        MouthShape::Smile => "smile",
+        MouthShape::Grin => "grin",
+        MouthShape::Neutral => "neutral",
+        MouthShape::Frown => "frown",
+        MouthShape::Surprised => "surprised",
+        MouthShape::Smirk => "smirk",
+        MouthShape::TongueOut => "tongue_out",
+    };
+    let accessories: Vec<_> = poop
+        .accessories()
+        .iter()
+        .map(|accessory| match accessory {
+            Accessory::Glasses => "glasses",
+            Accessory::Sunglasses => "sunglasses",
+            Accessory::TopHat => "top_hat",
+            Accessory::Crown => "crown",
+            Accessory::BowTie => "bow_tie",
+            Accessory::Mustache => "mustache",
+            Accessory::Halo => "halo",
+            Accessory::Horns => "horns",
+            Accessory::ClockNecklace => "clock_necklace",
+        })
+        .collect();
+    let background = poop
+        .background()
+        .map(|Rgb { r, g, b }| serde_json::json!({ "r": r, "g": g, "b": b }));
+
     serde_json::to_string_pretty(&serde_json::json!({
         "attributes": {
             "width": poop.width(),
@@ -169,17 +206,17 @@ fn metadata(poop: &Poop) -> serde_json::Result<String> {
             "hue": poop.hue(),
             "saturation": poop.saturation(),
             "lightness": poop.lightness(),
-            "eye_shape": poop.eye_shape(),
+            "eye_shape": eye_shape,
             "eye_width": poop.eye_width(),
             "eye_height": poop.eye_height(),
             "eye_spacing": poop.eye_spacing(),
             "pupil_size": poop.pupil_size(),
-            "mouth_shape": poop.mouth_shape(),
+            "mouth_shape": mouth_shape,
             "mouth_width": poop.mouth_width(),
             "mouth_height": poop.mouth_height(),
-            "accessories": poop.accessories(),
+            "accessories": accessories,
         },
-        "render_options": {"background": poop.background()}
+        "render_options": {"background": background}
     }))
 }
 

@@ -1,5 +1,4 @@
 use poopgen::{Accessory, EyeShape, MouthShape, Poop, Rgb};
-use rstest::rstest;
 
 #[test]
 fn default_attributes() {
@@ -21,14 +20,6 @@ fn default_attributes() {
     assert_eq!(poop.mouth_width(), 100);
     assert_eq!(poop.mouth_height(), 100);
     assert!(poop.accessories().is_empty());
-}
-
-#[rstest]
-#[case::eye(serde_json::from_str::<EyeShape>(r#""wide""#).is_err())]
-#[case::mouth(serde_json::from_str::<MouthShape>(r#""flat""#).is_err())]
-#[case::accessory(serde_json::from_str::<Accessory>(r#""monocle""#).is_err())]
-fn invalid_enum_values(#[case] rejected: bool) {
-    assert!(rejected);
 }
 
 #[test]

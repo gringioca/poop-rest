@@ -1,10 +1,5 @@
-use serde::{Deserialize, Serialize};
-
-/// Visual characteristics of the poop. Omitted fields deserialize to their defaults.
-///
-/// Call [`Self::validate`] to check numeric ranges independently of rendering.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(default, deny_unknown_fields)]
+/// Visual characteristics of the poop.
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct Attributes {
     /// Body width in percent (60–140, default 100).
     pub(crate) width: u8,
@@ -43,8 +38,7 @@ pub(crate) struct Attributes {
 }
 
 /// Eye expression. Happy and closed eyes have no pupils.
-#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
 pub enum EyeShape {
     #[default]
     Normal,
@@ -57,8 +51,7 @@ pub enum EyeShape {
 }
 
 /// Mouth expression. Height scales the contours, including those of the line expressions.
-#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
 pub enum MouthShape {
     #[default]
     Smile,
@@ -72,8 +65,7 @@ pub enum MouthShape {
 
 /// Wearable decorations. Repeated items render once. The conflicts are glasses
 /// and sunglasses, the four kinds of headwear, and the bow tie and clock necklace.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Accessory {
     Glasses,
     Sunglasses,

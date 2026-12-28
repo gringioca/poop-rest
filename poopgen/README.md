@@ -62,14 +62,9 @@ For the line mouths, height scales the curve and stroke together. Glass frames
 follow the eyes and narrow when the eyes are close together. Sunglasses cover
 the eyes. The clock face stays circular while its chain follows the body.
 
-`Attributes`, its enums, `RenderOptions`, and `Rgb` support Serde. Enum values use
-snake_case, such as `tongue_out` and `clock_necklace`. Omitted attributes use the
-values above. A missing or null `background` produces a transparent canvas.
-When supplied, the `r`, `g`, and `b` channels are integers from 0 to 255. The fill
-covers the entire canvas and stays outside the character’s transforms.
-
-Serde checks field names, types, and enum spellings. The numeric ranges in the
-table are enforced by the `Poop` builder methods.
+Use `with_background()` to fill the canvas with an `Rgb` color. Each channel
+ranges from 0 to 255. The fill covers the entire canvas and stays outside the
+character’s transforms.
 
 ### Accessories
 
@@ -99,7 +94,7 @@ in a browser to compare the default emoji and its variations. The gallery embeds
 the SVGs and styling and works directly from disk. Expand **Attributes and
 rendering options** below an image to see its complete values.
 
-Serde is the library’s only production dependency. Tests use `serde_json` for
-model round trips and gallery data, `rstest` for named cases, `proptest` for
-reproducible combined inputs, `roxmltree` and `usvg` for XML and SVG geometry
-checks, and `insta` for reviewed SVG snapshots.
+The library has no production dependencies. The gallery uses `serde_json` for
+its metadata. Tests use `rstest` for named cases, `proptest` for reproducible
+combined inputs, `roxmltree` and `usvg` for XML and SVG geometry checks, and
+`insta` for reviewed SVG snapshots.
