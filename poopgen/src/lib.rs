@@ -5,6 +5,6 @@ pub mod limits;
 mod poop;
 mod render;
 
-pub use attributes::{Accessory, Attributes, EyeShape, MouthShape};
+pub use attributes::{Accessory, EyeShape, MouthShape};
 pub use poop::Poop;
-pub use render::{RenderOptions, Rgb, render_svg};
+pub use render::Rgb;
