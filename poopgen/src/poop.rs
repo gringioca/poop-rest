@@ -348,186 +348,6 @@ mod tests {
     use super::*;
     use rstest::rstest;
 
-    #[test]
-    fn width_returns_attribute() {
-        let mut poop = Poop::new();
-        let expected = limits::MIN_WIDTH;
-
-        poop.attributes.width = expected;
-
-        assert_eq!(expected, poop.width());
-    }
-
-    #[test]
-    fn height_returns_attribute() {
-        let mut poop = Poop::new();
-        let expected = limits::MIN_HEIGHT;
-
-        poop.attributes.height = expected;
-
-        assert_eq!(expected, poop.height());
-    }
-
-    #[test]
-    fn layers_returns_attribute() {
-        let mut poop = Poop::new();
-        let expected = limits::MIN_LAYERS;
-
-        poop.attributes.layers = expected;
-
-        assert_eq!(expected, poop.layers());
-    }
-
-    #[test]
-    fn layer_lines_returns_attribute() {
-        let mut poop = Poop::new();
-        let expected = true;
-
-        poop.attributes.layer_lines = expected;
-
-        assert_eq!(expected, poop.layer_lines());
-    }
-
-    #[test]
-    fn tilt_returns_attribute() {
-        let mut poop = Poop::new();
-        let expected = limits::MIN_TILT;
-
-        poop.attributes.tilt = expected;
-
-        assert_eq!(expected, poop.tilt());
-    }
-
-    #[test]
-    fn hue_returns_attribute() {
-        let mut poop = Poop::new();
-        let expected = limits::MIN_HUE;
-
-        poop.attributes.hue = expected;
-
-        assert_eq!(expected, poop.hue());
-    }
-
-    #[test]
-    fn saturation_returns_attribute() {
-        let mut poop = Poop::new();
-        let expected = limits::MIN_SATURATION;
-
-        poop.attributes.saturation = expected;
-
-        assert_eq!(expected, poop.saturation());
-    }
-
-    #[test]
-    fn lightness_returns_attribute() {
-        let mut poop = Poop::new();
-        let expected = limits::MIN_LIGHTNESS;
-
-        poop.attributes.lightness = expected;
-
-        assert_eq!(expected, poop.lightness());
-    }
-
-    #[test]
-    fn eye_shape_returns_attribute() {
-        let mut poop = Poop::new();
-        let expected = EyeShape::Happy;
-
-        poop.attributes.eye_shape = expected;
-
-        assert_eq!(expected, poop.eye_shape());
-    }
-
-    #[test]
-    fn eye_width_returns_attribute() {
-        let mut poop = Poop::new();
-        let expected = limits::MIN_EYE_WIDTH;
-
-        poop.attributes.eye_width = expected;
-
-        assert_eq!(expected, poop.eye_width());
-    }
-
-    #[test]
-    fn eye_height_returns_attribute() {
-        let mut poop = Poop::new();
-        let expected = limits::MIN_EYE_HEIGHT;
-
-        poop.attributes.eye_height = expected;
-
-        assert_eq!(expected, poop.eye_height());
-    }
-
-    #[test]
-    fn eye_spacing_returns_attribute() {
-        let mut poop = Poop::new();
-        let expected = limits::MIN_EYE_SPACING;
-
-        poop.attributes.eye_spacing = expected;
-
-        assert_eq!(expected, poop.eye_spacing());
-    }
-
-    #[test]
-    fn pupil_size_returns_attribute() {
-        let mut poop = Poop::new();
-        let expected = limits::MIN_PUPIL_SIZE;
-
-        poop.attributes.pupil_size = expected;
-
-        assert_eq!(expected, poop.pupil_size());
-    }
-
-    #[test]
-    fn mouth_shape_returns_attribute() {
-        let mut poop = Poop::new();
-        let expected = MouthShape::Frown;
-
-        poop.attributes.mouth_shape = expected;
-
-        assert_eq!(expected, poop.mouth_shape());
-    }
-
-    #[test]
-    fn mouth_width_returns_attribute() {
-        let mut poop = Poop::new();
-        let expected = limits::MIN_MOUTH_WIDTH;
-
-        poop.attributes.mouth_width = expected;
-
-        assert_eq!(expected, poop.mouth_width());
-    }
-
-    #[test]
-    fn mouth_height_returns_attribute() {
-        let mut poop = Poop::new();
-        let expected = limits::MIN_MOUTH_HEIGHT;
-
-        poop.attributes.mouth_height = expected;
-
-        assert_eq!(expected, poop.mouth_height());
-    }
-
-    #[test]
-    fn accessories_returns_attribute() {
-        let mut poop = Poop::new();
-        let expected = vec![Accessory::TopHat, Accessory::Glasses];
-
-        poop.attributes.accessories = expected.clone();
-
-        assert_eq!(expected.as_slice(), poop.accessories());
-    }
-
-    #[test]
-    fn background_returns_render_option() {
-        let mut poop = Poop::new();
-        let expected = Some(Rgb { r: 1, g: 2, b: 3 });
-
-        poop.render_options.background = expected;
-
-        assert_eq!(expected, poop.background());
-    }
-
     #[rstest]
     #[case::accepts_min(limits::MIN_WIDTH, limits::MIN_WIDTH)]
     #[case::accepts_max(limits::MAX_WIDTH, limits::MAX_WIDTH)]
@@ -537,7 +357,7 @@ mod tests {
     fn with_width_sets_and_clamps(#[case] input: u8, #[case] expected: u8) {
         let poop = Poop::new().with_width(input);
 
-        assert_eq!(expected, poop.attributes.width);
+        assert_eq!(expected, poop.width());
     }
 
     #[rstest]
@@ -549,7 +369,7 @@ mod tests {
     fn with_height_sets_and_clamps(#[case] input: u8, #[case] expected: u8) {
         let poop = Poop::new().with_height(input);
 
-        assert_eq!(expected, poop.attributes.height);
+        assert_eq!(expected, poop.height());
     }
 
     #[rstest]
@@ -561,19 +381,18 @@ mod tests {
     fn with_layers_sets_and_clamps(#[case] input: u8, #[case] expected: u8) {
         let poop = Poop::new().with_layers(input);
 
-        assert_eq!(expected, poop.attributes.layers);
+        assert_eq!(expected, poop.layers());
     }
 
     #[rstest]
     #[case::enabled(true)]
     #[case::disabled(false)]
     fn with_layer_lines_sets_attribute(#[case] expected: bool) {
-        let mut poop = Poop::new();
-        poop.attributes.layer_lines = !expected;
+        let poop = Poop::new()
+            .with_layer_lines(!expected)
+            .with_layer_lines(expected);
 
-        poop = poop.with_layer_lines(expected);
-
-        assert_eq!(expected, poop.attributes.layer_lines);
+        assert_eq!(expected, poop.layer_lines());
     }
 
     #[rstest]
@@ -585,7 +404,7 @@ mod tests {
     fn with_tilt_sets_and_clamps(#[case] input: i8, #[case] expected: i8) {
         let poop = Poop::new().with_tilt(input);
 
-        assert_eq!(expected, poop.attributes.tilt);
+        assert_eq!(expected, poop.tilt());
     }
 
     #[rstest]
@@ -596,7 +415,7 @@ mod tests {
     fn with_hue_sets_and_clamps(#[case] input: u16, #[case] expected: u16) {
         let poop = Poop::new().with_hue(input);
 
-        assert_eq!(expected, poop.attributes.hue);
+        assert_eq!(expected, poop.hue());
     }
 
     #[rstest]
@@ -607,7 +426,7 @@ mod tests {
     fn with_saturation_sets_and_clamps(#[case] input: u8, #[case] expected: u8) {
         let poop = Poop::new().with_saturation(input);
 
-        assert_eq!(expected, poop.attributes.saturation);
+        assert_eq!(expected, poop.saturation());
     }
 
     #[rstest]
@@ -618,7 +437,7 @@ mod tests {
     fn with_lightness_sets_and_clamps(#[case] input: u8, #[case] expected: u8) {
         let poop = Poop::new().with_lightness(input);
 
-        assert_eq!(expected, poop.attributes.lightness);
+        assert_eq!(expected, poop.lightness());
     }
 
     #[rstest]
@@ -630,15 +449,14 @@ mod tests {
     #[case::closed(EyeShape::Closed)]
     #[case::crossed(EyeShape::Crossed)]
     fn with_eye_shape_sets_attribute(#[case] expected: EyeShape) {
-        let mut poop = Poop::new();
-        poop.attributes.eye_shape = match expected {
+        let initial = match expected {
             EyeShape::Normal => EyeShape::Happy,
             _ => EyeShape::Normal,
         };
 
-        poop = poop.with_eye_shape(expected);
+        let poop = Poop::new().with_eye_shape(initial).with_eye_shape(expected);
 
-        assert_eq!(expected, poop.attributes.eye_shape);
+        assert_eq!(expected, poop.eye_shape());
     }
 
     #[rstest]
@@ -650,7 +468,7 @@ mod tests {
     fn with_eye_width_sets_and_clamps(#[case] input: u8, #[case] expected: u8) {
         let poop = Poop::new().with_eye_width(input);
 
-        assert_eq!(expected, poop.attributes.eye_width);
+        assert_eq!(expected, poop.eye_width());
     }
 
     #[rstest]
@@ -662,7 +480,7 @@ mod tests {
     fn with_eye_height_sets_and_clamps(#[case] input: u8, #[case] expected: u8) {
         let poop = Poop::new().with_eye_height(input);
 
-        assert_eq!(expected, poop.attributes.eye_height);
+        assert_eq!(expected, poop.eye_height());
     }
 
     #[rstest]
@@ -674,7 +492,7 @@ mod tests {
     fn with_eye_spacing_sets_and_clamps(#[case] input: u8, #[case] expected: u8) {
         let poop = Poop::new().with_eye_spacing(input);
 
-        assert_eq!(expected, poop.attributes.eye_spacing);
+        assert_eq!(expected, poop.eye_spacing());
     }
 
     #[rstest]
@@ -686,7 +504,7 @@ mod tests {
     fn with_pupil_size_sets_and_clamps(#[case] input: u8, #[case] expected: u8) {
         let poop = Poop::new().with_pupil_size(input);
 
-        assert_eq!(expected, poop.attributes.pupil_size);
+        assert_eq!(expected, poop.pupil_size());
     }
 
     #[rstest]
@@ -698,15 +516,16 @@ mod tests {
     #[case::smirk(MouthShape::Smirk)]
     #[case::tongue_out(MouthShape::TongueOut)]
     fn with_mouth_shape_sets_attribute(#[case] expected: MouthShape) {
-        let mut poop = Poop::new();
-        poop.attributes.mouth_shape = match expected {
+        let initial = match expected {
             MouthShape::Smile => MouthShape::Frown,
             _ => MouthShape::Smile,
         };
 
-        poop = poop.with_mouth_shape(expected);
+        let poop = Poop::new()
+            .with_mouth_shape(initial)
+            .with_mouth_shape(expected);
 
-        assert_eq!(expected, poop.attributes.mouth_shape);
+        assert_eq!(expected, poop.mouth_shape());
     }
 
     #[rstest]
@@ -718,7 +537,7 @@ mod tests {
     fn with_mouth_width_sets_and_clamps(#[case] input: u8, #[case] expected: u8) {
         let poop = Poop::new().with_mouth_width(input);
 
-        assert_eq!(expected, poop.attributes.mouth_width);
+        assert_eq!(expected, poop.mouth_width());
     }
 
     #[rstest]
@@ -730,7 +549,7 @@ mod tests {
     fn with_mouth_height_sets_and_clamps(#[case] input: u8, #[case] expected: u8) {
         let poop = Poop::new().with_mouth_height(input);
 
-        assert_eq!(expected, poop.attributes.mouth_height);
+        assert_eq!(expected, poop.mouth_height());
     }
 
     #[rstest]
@@ -758,12 +577,11 @@ mod tests {
         #[case] input: Vec<Accessory>,
         #[case] expected: Vec<Accessory>,
     ) {
-        let mut poop = Poop::new();
-        poop.attributes.accessories = vec![Accessory::Crown];
+        let poop = Poop::new()
+            .with_accessory(Accessory::Crown)
+            .with_accessories(input);
 
-        poop = poop.with_accessories(input);
-
-        assert_eq!(expected, poop.attributes.accessories);
+        assert_eq!(expected.as_slice(), poop.accessories());
     }
 
     #[rstest]
@@ -772,48 +590,39 @@ mod tests {
     fn with_accessory_adds_accessory(#[case] iterations: usize) {
         const TEST_ACCESSORY: Accessory = Accessory::ClockNecklace;
 
-        let mut poop = Poop::new();
-        poop.attributes.accessories.clear();
+        let mut poop = Poop::new().with_accessories(vec![]);
 
         for _ in 0..iterations {
             poop = poop.with_accessory(TEST_ACCESSORY);
         }
 
-        assert_eq!(poop.attributes.accessories, vec![TEST_ACCESSORY])
+        assert_eq!(poop.accessories(), &[TEST_ACCESSORY]);
     }
 
     #[test]
     fn with_accessory_preserves_existing_accessories() {
-        let mut poop = Poop::new();
-        poop.attributes.accessories = vec![Accessory::Glasses];
+        let poop = Poop::new()
+            .with_accessories(vec![Accessory::Glasses])
+            .with_accessory(Accessory::TopHat);
 
-        poop = poop.with_accessory(Accessory::TopHat);
-
-        assert_eq!(
-            vec![Accessory::Glasses, Accessory::TopHat],
-            poop.attributes.accessories
-        );
+        assert_eq!(&[Accessory::Glasses, Accessory::TopHat], poop.accessories());
     }
 
     #[test]
     fn with_background_adds_background() {
         let expected = Rgb { r: 1, g: 2, b: 3 };
-        let mut poop = Poop::new();
-        poop.render_options.background = None;
+        let poop = Poop::new().without_background().with_background(expected);
 
-        poop = poop.with_background(expected);
-
-        assert_eq!(Some(expected), poop.render_options.background);
+        assert_eq!(Some(expected), poop.background());
     }
 
     #[test]
     fn without_background_removes_background() {
-        let mut poop = Poop::new();
-        poop.render_options.background = Some(Rgb { r: 1, g: 2, b: 3 });
+        let poop = Poop::new()
+            .with_background(Rgb { r: 1, g: 2, b: 3 })
+            .without_background();
 
-        poop = poop.without_background();
-
-        assert_eq!(None, poop.render_options.background);
+        assert_eq!(None, poop.background());
     }
 
     #[test]
