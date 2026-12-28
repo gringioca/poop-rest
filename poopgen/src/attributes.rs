@@ -5,41 +5,41 @@ use serde::{Deserialize, Serialize};
 /// Call [`Self::validate`] to check numeric ranges independently of rendering.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
-pub struct Attributes {
+pub(crate) struct Attributes {
     /// Body width in percent (60–140, default 100).
-    pub width: u8,
+    pub(crate) width: u8,
     /// Body height in percent (60–140, default 100).
-    pub height: u8,
+    pub(crate) height: u8,
     /// Number of body layers (2–5, default 3).
-    pub layers: u8,
+    pub(crate) layers: u8,
     /// Draw curved lines at the layer seams (default false).
-    pub layer_lines: bool,
+    pub(crate) layer_lines: bool,
     /// Clockwise tilt in degrees (−30–30, default 0).
-    pub tilt: i8,
+    pub(crate) tilt: i8,
     /// HSL hue in degrees (0–359, default 25).
-    pub hue: u16,
+    pub(crate) hue: u16,
     /// HSL saturation in percent (0–100, default 60).
-    pub saturation: u8,
+    pub(crate) saturation: u8,
     /// HSL lightness in percent (0–100, default 40).
-    pub lightness: u8,
+    pub(crate) lightness: u8,
     /// Expression of the eyes (default [`EyeShape::Normal`]).
-    pub eye_shape: EyeShape,
+    pub(crate) eye_shape: EyeShape,
     /// Eye width in percent (50–150, default 100).
-    pub eye_width: u8,
+    pub(crate) eye_width: u8,
     /// Eye height in percent (50–150, default 100).
-    pub eye_height: u8,
+    pub(crate) eye_height: u8,
     /// Eye spacing in percent (60–140, default 100).
-    pub eye_spacing: u8,
+    pub(crate) eye_spacing: u8,
     /// Pupil size in percent when pupils are visible (50–150, default 100).
-    pub pupil_size: u8,
+    pub(crate) pupil_size: u8,
     /// Expression of the mouth (default [`MouthShape::Smile`]).
-    pub mouth_shape: MouthShape,
+    pub(crate) mouth_shape: MouthShape,
     /// Mouth width in percent (50–150, default 100).
-    pub mouth_width: u8,
+    pub(crate) mouth_width: u8,
     /// Mouth height in percent (50–150, default 100).
-    pub mouth_height: u8,
+    pub(crate) mouth_height: u8,
     /// Accessories to render. The first item in each conflicting group wins.
-    pub accessories: Vec<Accessory>,
+    pub(crate) accessories: Vec<Accessory>,
 }
 
 /// Eye expression. Happy and closed eyes have no pupils.

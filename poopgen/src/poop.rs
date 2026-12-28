@@ -1,5 +1,8 @@
 use crate::{
-    Accessory, Attributes, EyeShape, MouthShape, Rgb, limits, render::RenderOptions, render_svg,
+    Accessory, EyeShape, MouthShape, Rgb,
+    attributes::Attributes,
+    limits,
+    render::{RenderOptions, render_svg},
 };
 
 /// A configurable poop emoji with appearance attributes and presentation options.

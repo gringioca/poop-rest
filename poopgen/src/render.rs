@@ -7,7 +7,7 @@ use std::fmt::Write as _;
 
 use serde::{Deserialize, Serialize};
 
-use crate::Attributes;
+use crate::attributes::Attributes;
 
 const CANVAS: u16 = 400;
 const CENTER: u16 = CANVAS / 2;
@@ -27,9 +27,9 @@ pub struct Rgb {
 /// Canvas presentation options.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
-pub struct RenderOptions {
+pub(crate) struct RenderOptions {
     /// Canvas fill. The default (`None`) leaves the canvas transparent.
-    pub background: Option<Rgb>,
+    pub(crate) background: Option<Rgb>,
 }
 
 /// Render a standalone SVG deterministically from the supplied inputs.
@@ -37,7 +37,7 @@ pub struct RenderOptions {
 /// # Errors
 ///
 /// Returns an error when an attribute falls outside its valid range.
-pub fn render_svg(attributes: &Attributes, options: &RenderOptions) -> String {
+pub(crate) fn render_svg(attributes: &Attributes, options: &RenderOptions) -> String {
     let mut svg = String::new();
     writeln!(
         svg,

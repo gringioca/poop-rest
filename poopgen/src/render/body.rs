@@ -1,6 +1,6 @@
 use std::fmt::Write as _;
 
-use crate::Attributes;
+use crate::attributes::Attributes;
 
 #[derive(Clone, Copy)]
 struct Seam {
