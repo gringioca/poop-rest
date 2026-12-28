@@ -21,8 +21,3 @@ rstest.workspace = true
 serde_json.workspace = true
 serde_norway.workspace = true
 tower = { workspace = true, features = ["util"] }
-
-[profile.release]
-lto = true
-strip = true
-codegen-units = 1
