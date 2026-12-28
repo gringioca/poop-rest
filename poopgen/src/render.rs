@@ -30,9 +30,7 @@ pub(crate) struct RenderOptions {
 
 /// Render a standalone SVG deterministically from the supplied inputs.
 ///
-/// # Errors
-///
-/// Returns an error when an attribute falls outside its valid range.
+/// Assumes all attributes are within their supported ranges.
 pub(crate) fn render_svg(attributes: &Attributes, options: &RenderOptions) -> String {
     let mut svg = String::new();
     writeln!(
