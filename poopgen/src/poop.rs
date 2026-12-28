@@ -600,7 +600,7 @@ mod tests {
     fn with_accessory_adds_accessory(#[case] iterations: usize) {
         const TEST_ACCESSORY: Accessory = Accessory::ClockNecklace;
 
-        let mut poop = Poop::new().with_accessories(vec![]);
+        let mut poop = Poop::new();
 
         for _ in 0..iterations {
             poop = poop.with_accessory(TEST_ACCESSORY);
@@ -621,7 +621,7 @@ mod tests {
     #[test]
     fn with_background_adds_background() {
         let expected = Rgb { r: 1, g: 2, b: 3 };
-        let poop = Poop::new().without_background().with_background(expected);
+        let poop = Poop::new().with_background(expected);
 
         assert_eq!(Some(expected), poop.background());
     }
