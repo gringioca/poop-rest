@@ -1,8 +1,10 @@
 use poopgen::{Accessory, EyeShape, MouthShape, Poop, Rgb};
+use rstest::rstest;
 
-#[test]
-fn default_attributes() {
-    let poop = Poop::new();
+#[rstest]
+#[case::new(Poop::new())]
+#[case::default(Poop::default())]
+fn default_attributes(#[case] poop: Poop) {
     assert_eq!(poop.width(), 100);
     assert_eq!(poop.height(), 100);
     assert_eq!(poop.layers(), 3);
@@ -20,6 +22,7 @@ fn default_attributes() {
     assert_eq!(poop.mouth_width(), 100);
     assert_eq!(poop.mouth_height(), 100);
     assert!(poop.accessories().is_empty());
+    assert_eq!(poop.background(), None);
 }
 
 #[test]

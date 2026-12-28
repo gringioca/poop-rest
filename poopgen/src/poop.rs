@@ -569,6 +569,16 @@ mod tests {
         vec![Accessory::Glasses, Accessory::Glasses],
         vec![Accessory::Glasses],
     )]
+    #[case::deduplicates_in_first_occurrence_order(
+        vec![
+            Accessory::TopHat,
+            Accessory::Glasses,
+            Accessory::TopHat,
+            Accessory::BowTie,
+            Accessory::Glasses,
+        ],
+        vec![Accessory::TopHat, Accessory::Glasses, Accessory::BowTie],
+    )]
     #[case::conflicting_accepted(
         vec![Accessory::Glasses, Accessory::Sunglasses],
         vec![Accessory::Glasses, Accessory::Sunglasses],
@@ -612,6 +622,16 @@ mod tests {
     fn with_background_adds_background() {
         let expected = Rgb { r: 1, g: 2, b: 3 };
         let poop = Poop::new().without_background().with_background(expected);
+
+        assert_eq!(Some(expected), poop.background());
+    }
+
+    #[test]
+    fn with_background_replaces_background() {
+        let expected = Rgb { r: 4, g: 5, b: 6 };
+        let poop = Poop::new()
+            .with_background(Rgb { r: 1, g: 2, b: 3 })
+            .with_background(expected);
 
         assert_eq!(Some(expected), poop.background());
     }

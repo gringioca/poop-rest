@@ -1,4 +1,4 @@
-use poopgen::{Accessory, EyeShape, MouthShape, Poop, Rgb};
+use poopgen::{Accessory, EyeShape, MouthShape, Poop, Rgb, limits};
 use proptest::prelude::*;
 use roxmltree::{Document, Node};
 use rstest::rstest;
@@ -256,6 +256,27 @@ fn numeric_bounds_change_the_rendered_image(
         svg
     };
     assert_ne!(render_value(min), render_value(max));
+}
+
+#[rstest]
+#[case::zero_layers(
+    Poop::new().with_layers(0),
+    Poop::new().with_layers(limits::MIN_LAYERS),
+)]
+#[case::width_above_max(
+    Poop::new().with_width(limits::MAX_WIDTH + 1),
+    Poop::new().with_width(limits::MAX_WIDTH),
+)]
+#[case::tilt_below_min(
+    Poop::new().with_tilt(limits::MIN_TILT - 1),
+    Poop::new().with_tilt(limits::MIN_TILT),
+)]
+#[case::hue_above_max(
+    Poop::new().with_hue(limits::MAX_HUE + 1),
+    Poop::new().with_hue(limits::MAX_HUE),
+)]
+fn out_of_range_inputs_render_like_clamped_boundaries(#[case] input: Poop, #[case] boundary: Poop) {
+    assert_eq!(input.to_svg(), boundary.to_svg());
 }
 
 #[test]
