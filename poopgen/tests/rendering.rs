@@ -1,12 +1,7 @@
-use poopgen::{Accessory, Attributes, Error, EyeShape, MouthShape, RenderOptions, Rgb, render_svg};
+use poopgen::{Accessory, EyeShape, MouthShape, Poop, Rgb, limits};
 use proptest::prelude::*;
 use roxmltree::{Document, Node};
 use rstest::rstest;
-use serde_json::json;
-
-fn render(attributes: &Attributes) -> String {
-    render_svg(attributes, &RenderOptions::default()).unwrap()
-}
 
 fn nodes<'a, 'input>(
     doc: &'a Document<'input>,
@@ -39,7 +34,7 @@ fn bounds(svg: &str, class: &str, index: usize) -> usvg::Rect {
 
 #[test]
 fn default_is_a_standalone_transparent_svg_with_a_face() {
-    let svg = render(&Attributes::default());
+    let svg = Poop::new().to_svg();
     let doc = Document::parse(&svg).unwrap();
     assert!(
         doc.root_element()
@@ -66,11 +61,8 @@ fn default_is_a_standalone_transparent_svg_with_a_face() {
 #[case(EyeShape::Closed, "path", false)]
 #[case(EyeShape::Crossed, "ellipse", true)]
 fn eye_shapes(#[case] eye_shape: EyeShape, #[case] element: &str, #[case] visible_pupils: bool) {
-    let attributes = Attributes {
-        eye_shape,
-        ..Attributes::default()
-    };
-    let svg = render(&attributes);
+    let poop = Poop::new().with_eye_shape(eye_shape);
+    let svg = poop.to_svg();
     let doc = Document::parse(&svg).unwrap();
     let eye = nodes(&doc, "eye").next().unwrap();
     assert!(eye.first_element_child().unwrap().has_tag_name(element));
@@ -78,10 +70,7 @@ fn eye_shapes(#[case] eye_shape: EyeShape, #[case] element: &str, #[case] visibl
         nodes(&doc, "pupil").count(),
         if visible_pupils { 2 } else { 0 }
     );
-    let large_pupils = render(&Attributes {
-        pupil_size: 150,
-        ..attributes
-    });
+    let large_pupils = poop.with_pupil_size(150).to_svg();
     assert_eq!(large_pupils != svg, visible_pupils);
     assert!(bounds(&svg, "eye", 0).height() > 0.0);
 }
@@ -95,10 +84,7 @@ fn eye_shapes(#[case] eye_shape: EyeShape, #[case] element: &str, #[case] visibl
 #[case(MouthShape::Smirk, 1)]
 #[case(MouthShape::TongueOut, 3)]
 fn mouth_shapes(#[case] mouth_shape: MouthShape, #[case] paths: usize) {
-    let svg = render(&Attributes {
-        mouth_shape,
-        ..Attributes::default()
-    });
+    let svg = Poop::new().with_mouth_shape(mouth_shape).to_svg();
     let doc = Document::parse(&svg).unwrap();
     let mouth = nodes(&doc, "mouth").next().unwrap();
     assert_eq!(
@@ -119,10 +105,7 @@ fn mouth_shapes(#[case] mouth_shape: MouthShape, #[case] paths: usize) {
 #[case(Accessory::Horns, "horns")]
 #[case(Accessory::ClockNecklace, "clock-necklace")]
 fn individual_accessories(#[case] accessory: Accessory, #[case] class: &str) {
-    let svg = render(&Attributes {
-        accessories: vec![accessory],
-        ..Attributes::default()
-    });
+    let svg = Poop::new().with_accessory(accessory).to_svg();
     assert_eq!(nodes(&Document::parse(&svg).unwrap(), class).count(), 1);
     assert!(bounds(&svg, class, 0).width() > 30.0);
 }
@@ -139,17 +122,10 @@ fn first_accessory_in_a_conflicting_group_wins(
     #[case] first: Accessory,
     #[case] second: Accessory,
 ) {
-    let duplicate = Attributes {
-        accessories: vec![first, first, second],
-        ..Attributes::default()
-    };
-    assert_eq!(duplicate.validate(), Ok(()));
+    let duplicate = Poop::new().with_accessories(vec![first, first, second]);
     assert_eq!(
-        render(&duplicate),
-        render(&Attributes {
-            accessories: vec![first],
-            ..Attributes::default()
-        })
+        duplicate.to_svg(),
+        Poop::new().with_accessory(first).to_svg()
     );
 }
 
@@ -162,17 +138,8 @@ fn accessories_follow_paint_order_independent_of_compatible_input_order() {
         Accessory::ClockNecklace,
     ];
     let backward = forward.iter().copied().rev().collect();
-    let svg = render(&Attributes {
-        accessories: forward,
-        ..Attributes::default()
-    });
-    assert_eq!(
-        svg,
-        render(&Attributes {
-            accessories: backward,
-            ..Attributes::default()
-        })
-    );
+    let svg = Poop::new().with_accessories(forward).to_svg();
+    assert_eq!(svg, Poop::new().with_accessories(backward).to_svg());
     let doc = Document::parse(&svg).unwrap();
     let classes: Vec<_> = doc
         .root_element()
@@ -205,14 +172,13 @@ fn body_has_one_base_fill_and_optional_layer_lines(
     #[case] layers: u8,
     #[values(false, true)] layer_lines: bool,
 ) {
-    let svg = render(&Attributes {
-        layers,
-        layer_lines,
-        hue: 205,
-        saturation: 80,
-        lightness: 70,
-        ..Attributes::default()
-    });
+    let svg = Poop::new()
+        .with_layers(layers)
+        .with_layer_lines(layer_lines)
+        .with_hue(205)
+        .with_saturation(80)
+        .with_lightness(70)
+        .to_svg();
     let doc = Document::parse(&svg).unwrap();
     let body = nodes(&doc, "body").next().unwrap();
     let fills: Vec<_> = body
@@ -237,29 +203,13 @@ fn body_has_one_base_fill_and_optional_layer_lines(
 }
 
 #[test]
-fn options_serialize_and_the_background_fills_only_the_independent_canvas() {
-    let attributes = Attributes {
-        tilt: 23,
-        ..Attributes::default()
-    };
-    let options = RenderOptions {
-        background: Some(Rgb {
-            r: 5,
-            g: 34,
-            b: 200,
-        }),
-    };
-    let data = json!({"background": {"r": 5, "g": 34, "b": 200}});
-    assert_eq!(serde_json::to_value(options).unwrap(), data);
-    assert_eq!(
-        serde_json::from_value::<RenderOptions>(data).unwrap(),
-        options
-    );
-    assert_eq!(
-        serde_json::from_str::<RenderOptions>("{}").unwrap(),
-        RenderOptions::default()
-    );
-    let svg = render_svg(&attributes, &options).unwrap();
+fn background_fills_only_the_independent_canvas() {
+    let poop = Poop::new().with_tilt(23).with_background(Rgb {
+        r: 5,
+        g: 34,
+        b: 200,
+    });
+    let svg = poop.to_svg();
     let doc = Document::parse(&svg).unwrap();
     let background = nodes(&doc, "background").next().unwrap();
     assert_eq!(background.parent(), Some(doc.root_element()));
@@ -274,7 +224,7 @@ fn options_serialize_and_the_background_fills_only_the_independent_canvas() {
         ),
         (0.0, 0.0, 400.0, 400.0)
     );
-    let transparent = render(&attributes);
+    let transparent = poop.without_background().to_svg();
     let poop = doc.root_element().last_element_child().unwrap();
     let other_doc = Document::parse(&transparent).unwrap();
     let other_poop = other_doc.root_element().last_element_child().unwrap();
@@ -282,41 +232,57 @@ fn options_serialize_and_the_background_fills_only_the_independent_canvas() {
 }
 
 #[rstest]
-#[case::width("width", 60, 140)]
-#[case::height("height", 60, 140)]
-#[case::layers("layers", 2, 5)]
-#[case::tilt("tilt", -30, 30)]
-#[case::hue("hue", 0, 359)]
-#[case::saturation("saturation", 0, 100)]
-#[case::lightness("lightness", 0, 100)]
-#[case::eye_width("eye_width", 50, 150)]
-#[case::eye_height("eye_height", 50, 150)]
-#[case::eye_spacing("eye_spacing", 60, 140)]
-#[case::pupil_size("pupil_size", 50, 150)]
-#[case::mouth_width("mouth_width", 50, 150)]
-#[case::mouth_height("mouth_height", 50, 150)]
+#[case::width(|v| Poop::new().with_width(u8::try_from(v).unwrap()), 60, 140)]
+#[case::height(|v| Poop::new().with_height(u8::try_from(v).unwrap()), 60, 140)]
+#[case::layers(|v| Poop::new().with_layers(u8::try_from(v).unwrap()), 2, 5)]
+#[case::tilt(|v| Poop::new().with_tilt(i8::try_from(v).unwrap()), -30, 30)]
+#[case::hue(|v| Poop::new().with_hue(u16::try_from(v).unwrap()), 0, 359)]
+#[case::saturation(|v| Poop::new().with_saturation(u8::try_from(v).unwrap()), 0, 100)]
+#[case::lightness(|v| Poop::new().with_lightness(u8::try_from(v).unwrap()), 0, 100)]
+#[case::eye_width(|v| Poop::new().with_eye_width(u8::try_from(v).unwrap()), 50, 150)]
+#[case::eye_height(|v| Poop::new().with_eye_height(u8::try_from(v).unwrap()), 50, 150)]
+#[case::eye_spacing(|v| Poop::new().with_eye_spacing(u8::try_from(v).unwrap()), 60, 140)]
+#[case::pupil_size(|v| Poop::new().with_pupil_size(u8::try_from(v).unwrap()), 50, 150)]
+#[case::mouth_width(|v| Poop::new().with_mouth_width(u8::try_from(v).unwrap()), 50, 150)]
+#[case::mouth_height(|v| Poop::new().with_mouth_height(u8::try_from(v).unwrap()), 50, 150)]
 fn numeric_bounds_change_the_rendered_image(
-    #[case] field: &str,
+    #[case] build: fn(i32) -> Poop,
     #[case] min: i32,
     #[case] max: i32,
 ) {
     let render_value = |value| {
-        let attributes = serde_json::from_value(json!({field: value})).unwrap();
-        let svg = render(&attributes);
+        let svg = build(value).to_svg();
         assert!(tree(&svg).root().abs_stroke_bounding_box().width() > 0.0);
         svg
     };
     assert_ne!(render_value(min), render_value(max));
 }
 
+#[rstest]
+#[case::zero_layers(
+    Poop::new().with_layers(0),
+    Poop::new().with_layers(limits::MIN_LAYERS),
+)]
+#[case::width_above_max(
+    Poop::new().with_width(limits::MAX_WIDTH + 1),
+    Poop::new().with_width(limits::MAX_WIDTH),
+)]
+#[case::tilt_below_min(
+    Poop::new().with_tilt(limits::MIN_TILT - 1),
+    Poop::new().with_tilt(limits::MIN_TILT),
+)]
+#[case::hue_above_max(
+    Poop::new().with_hue(limits::MAX_HUE + 1),
+    Poop::new().with_hue(limits::MAX_HUE),
+)]
+fn out_of_range_inputs_render_like_clamped_boundaries(#[case] input: Poop, #[case] boundary: Poop) {
+    assert_eq!(input.to_svg(), boundary.to_svg());
+}
+
 #[test]
 fn body_and_face_follow_proportions() {
-    let default = render(&Attributes::default());
-    let scaled = render(&Attributes {
-        width: 140,
-        height: 60,
-        ..Attributes::default()
-    });
+    let default = Poop::new().to_svg();
+    let scaled = Poop::new().with_width(140).with_height(60).to_svg();
     for class in ["body", "eye", "mouth"] {
         let before = bounds(&default, class, 0);
         let after = bounds(&scaled, class, 0);
@@ -329,18 +295,16 @@ fn body_and_face_follow_proportions() {
 
 #[test]
 fn spacing_pupil_size_and_mouth_dimensions_change_independently() {
-    let tall = render(&Attributes {
-        eye_spacing: 60,
-        pupil_size: 50,
-        mouth_height: 150,
-        ..Attributes::default()
-    });
-    let wide = render(&Attributes {
-        eye_spacing: 140,
-        pupil_size: 150,
-        mouth_width: 150,
-        ..Attributes::default()
-    });
+    let tall = Poop::new()
+        .with_eye_spacing(60)
+        .with_pupil_size(50)
+        .with_mouth_height(150)
+        .to_svg();
+    let wide = Poop::new()
+        .with_eye_spacing(140)
+        .with_pupil_size(150)
+        .with_mouth_width(150)
+        .to_svg();
     let separation = |svg| bounds(svg, "eye", 1).x() - bounds(svg, "eye", 0).x();
     near(separation(&wide) / separation(&tall), 140.0 / 60.0);
     near(
@@ -359,19 +323,17 @@ fn spacing_pupil_size_and_mouth_dimensions_change_independently() {
 
 #[test]
 fn accessories_follow_their_anchors_and_tilt() {
-    let attributes = Attributes {
-        width: 60,
-        height: 140,
-        eye_spacing: 140,
-        eye_height: 150,
-        accessories: vec![
+    let poop = Poop::new()
+        .with_width(60)
+        .with_height(140)
+        .with_eye_spacing(140)
+        .with_eye_height(150)
+        .with_accessories(vec![
             Accessory::Glasses,
             Accessory::Halo,
             Accessory::ClockNecklace,
-        ],
-        ..Attributes::default()
-    };
-    let svg = render(&attributes);
+        ]);
+    let svg = poop.to_svg();
     let glasses = bounds(&svg, "glasses", 0);
     let left_eye = bounds(&svg, "eye", 0);
     assert!(glasses.left() < left_eye.left() && glasses.top() < left_eye.top());
@@ -379,10 +341,7 @@ fn accessories_follow_their_anchors_and_tilt() {
     let face = bounds(&svg, "clock-face", 0);
     near(face.width(), face.height());
     assert!(face.bottom() > bounds(&svg, "body", 0).bottom());
-    let tilt = render(&Attributes {
-        tilt: 30,
-        ..attributes
-    });
+    let tilt = poop.with_tilt(30).to_svg();
     let angled_face = bounds(&tilt, "clock-face", 0);
     let face_y = face.top() + face.height() / 2.0;
     near(
@@ -409,28 +368,27 @@ fn extreme_combinations_fit(
     #[case] eye_spacing: u8,
     #[case] hat: Accessory,
 ) {
-    let svg = render(&Attributes {
-        width,
-        height,
-        tilt,
-        layers,
-        eye_spacing,
-        eye_width,
-        eye_height: 150,
-        pupil_size: 150,
-        eye_shape: EyeShape::Crossed,
-        mouth_width: 150,
-        mouth_height: 150,
-        mouth_shape: MouthShape::TongueOut,
-        layer_lines: true,
-        accessories: vec![
+    let svg = Poop::new()
+        .with_width(width)
+        .with_height(height)
+        .with_tilt(tilt)
+        .with_layers(layers)
+        .with_eye_spacing(eye_spacing)
+        .with_eye_width(eye_width)
+        .with_eye_height(150)
+        .with_pupil_size(150)
+        .with_eye_shape(EyeShape::Crossed)
+        .with_mouth_width(150)
+        .with_mouth_height(150)
+        .with_mouth_shape(MouthShape::TongueOut)
+        .with_layer_lines(true)
+        .with_accessories(vec![
             hat,
             Accessory::Glasses,
             Accessory::Mustache,
             Accessory::ClockNecklace,
-        ],
-        ..Attributes::default()
-    });
+        ])
+        .to_svg();
     let bbox = tree(&svg).root().abs_stroke_bounding_box();
     assert!(fits(bbox), "{bbox:?}");
 }
@@ -445,7 +403,7 @@ fn fits(bbox: usvg::Rect) -> bool {
 }
 
 prop_compose! {
-    fn valid_attributes()(
+    fn valid_poop()(
         body in (60_u8..=140, 60_u8..=140, 2_u8..=5, any::<bool>(), -30_i8..=30),
         color in (0_u16..=359, 0_u8..=100, 0_u8..=100),
         eyes in (
@@ -460,13 +418,29 @@ prop_compose! {
             Accessory::Glasses, Accessory::Sunglasses, Accessory::TopHat, Accessory::Crown, Accessory::BowTie,
             Accessory::Mustache, Accessory::Halo, Accessory::Horns, Accessory::ClockNecklace,
         ][..]), 0..=7),
-    ) -> Attributes {
+    ) -> Poop {
         let (width, height, layers, layer_lines, tilt) = body;
         let (hue, saturation, lightness) = color;
         let (eye_shape, eye_width, eye_height, eye_spacing, pupil_size) = eyes;
         let (mouth_shape, mouth_width, mouth_height) = mouth;
-        Attributes { width, height, layers, layer_lines, tilt, hue, saturation, lightness,
-            eye_shape, eye_width, eye_height, eye_spacing, pupil_size, mouth_shape, mouth_width, mouth_height, accessories }
+        Poop::new()
+            .with_width(width)
+            .with_height(height)
+            .with_layers(layers)
+            .with_layer_lines(layer_lines)
+            .with_tilt(tilt)
+            .with_hue(hue)
+            .with_saturation(saturation)
+            .with_lightness(lightness)
+            .with_eye_shape(eye_shape)
+            .with_eye_width(eye_width)
+            .with_eye_height(eye_height)
+            .with_eye_spacing(eye_spacing)
+            .with_pupil_size(pupil_size)
+            .with_mouth_shape(mouth_shape)
+            .with_mouth_width(mouth_width)
+            .with_mouth_height(mouth_height)
+            .with_accessories(accessories)
     }
 }
 
@@ -480,17 +454,20 @@ proptest! {
 
     #[test]
     fn valid_inputs_produce_deterministic_svg_with_finite_geometry(
-        attributes in valid_attributes(),
+        poop in valid_poop(),
         color in prop::option::of(any::<[u8; 3]>()),
     ) {
-        let original = attributes.clone();
-        let options = RenderOptions { background: color.map(|[r, g, b]| Rgb { r, g, b }) };
-        let svg = render_svg(&attributes, &options).unwrap();
-        prop_assert_eq!(&svg, &render_svg(&attributes, &options).unwrap());
-        prop_assert_eq!(&attributes, &original);
+        let clear = poop.to_svg();
+        let poop = match color {
+            Some([r, g, b]) => poop.with_background(Rgb { r, g, b }),
+            None => poop,
+        };
+        let svg = poop.to_svg();
+        prop_assert_eq!(&svg, &poop.to_svg());
         let doc = Document::parse(&svg).unwrap();
         prop_assert_eq!(nodes(&doc, "background").count(), usize::from(color.is_some()));
-        let clear = render(&attributes);
+        let poop = poop.without_background();
+        prop_assert_eq!(&clear, &poop.to_svg());
         prop_assert!(fits(tree(&clear).root().abs_stroke_bounding_box()));
         let left = bounds(&clear, "eye", 0);
         let right = bounds(&clear, "eye", 1);
@@ -502,33 +479,11 @@ proptest! {
         }
         // Compare feature extents in body coordinates, where their relative positions
         // are independent of rotation.
-        let upright = render(&Attributes { tilt: 0, ..attributes });
+        let upright = poop.with_tilt(0).to_svg();
         let left = bounds(&upright, "eye", 0);
         let right = bounds(&upright, "eye", 1);
         let mouth = bounds(&upright, "mouth", 0);
         prop_assert!(left.right() < right.left(), "eye overlap: {left:?}, {right:?}");
         prop_assert!(left.bottom().max(right.bottom()) < mouth.top());
-    }
-
-    #[test]
-    fn invalid_inputs_return_the_same_typed_error_from_rendering(
-        attributes in valid_attributes(),
-        field in prop::sample::select(&[
-            ("width", 60, 140, 255), ("height", 60, 140, 255), ("layers", 2, 5, 255),
-            ("tilt", -30, 30, 127), ("hue", 0, 359, 65535), ("saturation", 0, 100, 255),
-            ("lightness", 0, 100, 255), ("eye_width", 50, 150, 255), ("eye_height", 50, 150, 255),
-            ("eye_spacing", 60, 140, 255), ("pupil_size", 50, 150, 255), ("mouth_width", 50, 150, 255),
-            ("mouth_height", 50, 150, 255),
-        ][..]),
-        fraction in 0..=100,
-    ) {
-        let (attribute, min, max, limit) = field;
-        let value = max + 1 + fraction * (limit - max - 1) / 100;
-        let mut data = serde_json::to_value(attributes).unwrap();
-        data[attribute] = json!(value);
-        let invalid: Attributes = serde_json::from_value(data).unwrap();
-        let result = render_svg(&invalid, &RenderOptions::default());
-        let expected = Err(Error::OutOfRange { attribute, value, min, max });
-        prop_assert_eq!(result, expected);
     }
 }

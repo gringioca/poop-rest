@@ -1,6 +1,6 @@
 use std::fmt::Write as _;
 
-use crate::{Attributes, MouthShape};
+use crate::attributes::{Attributes, MouthShape};
 
 use super::{face_ink, percent};
 

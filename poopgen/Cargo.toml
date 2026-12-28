@@ -9,9 +9,6 @@ repository.workspace = true
 readme = "README.md"
 rust-version.workspace = true
 
-[dependencies]
-serde = { workspace = true, features = ["derive"] }
-
 [dev-dependencies]
 insta = { workspace = true, default-features = false }
 proptest = { workspace = true, default-features = false, features = ["std"] }

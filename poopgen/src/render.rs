@@ -5,16 +5,13 @@ mod mouth;
 
 use std::fmt::Write as _;
 
-use serde::{Deserialize, Serialize};
-
-use crate::{Attributes, Error};
+use crate::attributes::Attributes;
 
 const CANVAS: u16 = 400;
 const CENTER: u16 = CANVAS / 2;
 
 /// An RGB color with 8-bit red, green, and blue channels.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Rgb {
     /// Red channel.
     pub r: u8,
@@ -25,20 +22,16 @@ pub struct Rgb {
 }
 
 /// Canvas presentation options.
-#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(default, deny_unknown_fields)]
-pub struct RenderOptions {
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct RenderOptions {
     /// Canvas fill. The default (`None`) leaves the canvas transparent.
-    pub background: Option<Rgb>,
+    pub(crate) background: Option<Rgb>,
 }
 
 /// Render a standalone SVG deterministically from the supplied inputs.
 ///
-/// # Errors
-///
-/// Returns an error when an attribute falls outside its valid range.
-pub fn render_svg(attributes: &Attributes, options: &RenderOptions) -> Result<String, Error> {
-    attributes.validate()?;
+/// Assumes all attributes are within their supported ranges.
+pub(crate) fn render_svg(attributes: &Attributes, options: &RenderOptions) -> String {
     let mut svg = String::new();
     writeln!(
         svg,
@@ -77,7 +70,7 @@ pub fn render_svg(attributes: &Attributes, options: &RenderOptions) -> Result<St
     mouth::render(&mut svg, attributes, mouth_y);
     accessories.foreground(&mut svg, &eyes, width, height);
     svg.push_str("</g>\n</svg>\n");
-    Ok(svg)
+    svg
 }
 
 fn face_ink(attributes: &Attributes) -> &'static str {

@@ -1,63 +1,68 @@
 use insta::assert_snapshot;
-use poopgen::{Accessory, Attributes, EyeShape, MouthShape, RenderOptions, Rgb, render_svg};
+use poopgen::{Accessory, EyeShape, MouthShape, Poop, Rgb};
 use rstest::rstest;
 
 #[rstest]
-#[case("default", Attributes::default(), RenderOptions::default())]
+#[case("default", Poop::new())]
 #[case(
     "happy_grin",
-    Attributes { eye_shape: EyeShape::Happy, mouth_shape: MouthShape::Grin, ..Attributes::default() },
-    RenderOptions::default()
+    Poop::new()
+.with_eye_shape(EyeShape::Happy)
+.with_mouth_shape(MouthShape::Grin)
 )]
 #[case(
     "layer_separation",
-    Attributes { layers: 5, layer_lines: true, ..Attributes::default() },
-    RenderOptions::default()
+    Poop::new()
+.with_layers(5)
+.with_layer_lines(true)
 )]
 #[case(
     "clock_necklace",
-    Attributes { accessories: vec![Accessory::ClockNecklace], ..Attributes::default() },
-    RenderOptions::default()
+    Poop::new()
+.with_accessory(Accessory::ClockNecklace)
 )]
 #[case(
     "accessory_combination",
-    Attributes {
-        accessories: vec![Accessory::TopHat, Accessory::Glasses, Accessory::BowTie, Accessory::Mustache],
-        ..Attributes::default()
-    },
-    RenderOptions::default()
+    Poop::new()
+.with_accessories(vec![Accessory::TopHat, Accessory::Glasses, Accessory::BowTie, Accessory::Mustache])
 )]
 #[case(
     "colored_background",
-    Attributes::default(),
-    RenderOptions { background: Some(Rgb { r: 213, g: 235, b: 227 }) }
+    Poop::new().with_background(Rgb { r: 213, g: 235, b: 227 })
 )]
 #[case(
     "wide_extreme",
-    Attributes {
-        width: 140, height: 60, layers: 2, tilt: 30, hue: 310, saturation: 100,
-        eye_width: 150, eye_height: 150, eye_spacing: 60, pupil_size: 150,
-        mouth_width: 150, mouth_height: 150, mouth_shape: MouthShape::TongueOut,
-        accessories: vec![Accessory::Horns, Accessory::Sunglasses, Accessory::ClockNecklace],
-        ..Attributes::default()
-    },
-    RenderOptions::default()
+    Poop::new()
+.with_width(140)
+.with_height(60)
+.with_layers(2)
+.with_tilt(30)
+.with_hue(310)
+.with_saturation(100)
+.with_eye_width(150)
+.with_eye_height(150)
+.with_eye_spacing(60)
+.with_pupil_size(150)
+.with_mouth_width(150)
+.with_mouth_height(150)
+.with_mouth_shape(MouthShape::TongueOut)
+.with_accessories(vec![Accessory::Horns, Accessory::Sunglasses, Accessory::ClockNecklace])
 )]
 #[case(
     "tall_extreme",
-    Attributes {
-        width: 60, height: 140, layers: 5, tilt: -30, lightness: 6,
-        eye_shape: EyeShape::Angry, mouth_shape: MouthShape::Frown,
-        eye_spacing: 140, eye_width: 50, eye_height: 50,
-        accessories: vec![Accessory::Halo],
-        ..Attributes::default()
-    },
-    RenderOptions::default()
+    Poop::new()
+.with_width(60)
+.with_height(140)
+.with_layers(5)
+.with_tilt(-30)
+.with_lightness(6)
+.with_eye_shape(EyeShape::Angry)
+.with_mouth_shape(MouthShape::Frown)
+.with_eye_spacing(140)
+.with_eye_width(50)
+.with_eye_height(50)
+.with_accessory(Accessory::Halo)
 )]
-fn svg_snapshots(
-    #[case] name: &str,
-    #[case] attributes: Attributes,
-    #[case] options: RenderOptions,
-) {
-    assert_snapshot!(name, render_svg(&attributes, &options).unwrap());
+fn svg_snapshots(#[case] name: &str, #[case] poop: Poop) {
+    assert_snapshot!(name, poop.to_svg());
 }
