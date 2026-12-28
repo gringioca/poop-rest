@@ -621,7 +621,7 @@ dependencies = [
 
 [[package]]
 name = "poopd"
-version = "0.0.2-dev"
+version = "0.0.2-r1"
 dependencies = [
  "axum",
  "clap",
