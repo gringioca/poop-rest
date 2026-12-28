@@ -1,6 +1,6 @@
 [package]
 name = "poopd"
-version.workspace = true
+version = "0.0.2-r1"
 edition.workspace = true
 description = "API server for poop-rest"
 authors.workspace = true
