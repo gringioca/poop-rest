@@ -1,27 +1,24 @@
 [package]
 name = "poopd"
-version.workspace = true
+version = "0.0.2-r1"
 edition.workspace = true
 description = "API server for poop-rest"
 authors.workspace = true
 license.workspace = true
 repository.workspace = true
 readme.workspace = true
+publish = false
+rust-version.workspace = true
 
 [dependencies]
-axum = "0.8"
-clap = { version = "4", features = ["derive"] }
-tokio = { version = "1", features = ["macros", "net", "rt-multi-thread"] }
-utoipa = { version = "5", features = ["yaml"] }
-utoipa-axum = "0.2"
+axum.workspace = true
+clap = { workspace = true, features = ["derive"] }
+tokio = { workspace = true, features = ["macros", "net", "rt-multi-thread"] }
+utoipa = { workspace = true, features = ["yaml"] }
+utoipa-axum.workspace = true
 
 [dev-dependencies]
-rstest = "0.29"
-serde_json = "1"
-serde_norway = "0.9"
-tower = { version = "0.5", features = ["util"] }
-
-[profile.release]
-lto = true
-strip = true
-codegen-units = 1
+rstest.workspace = true
+serde_json.workspace = true
+serde_norway.workspace = true
+tower = { workspace = true, features = ["util"] }
