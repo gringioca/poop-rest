@@ -36,7 +36,9 @@ Callers select the attributes and handle any file output.
 
 ## Attributes
 
-| Field | Default | Range or meaning |
+The public `poopgen::limits` module defines the supported numeric ranges.
+
+| Attribute | Default | Range or meaning |
 | --- | --- | --- |
 | `width` | 100 | 60–140% of the reference body width |
 | `height` | 100 | 60–140% of the reference body height |
@@ -55,6 +57,7 @@ Callers select the attributes and handle any file output.
 | `mouth_width` | 100 | 50–150% of the expression’s reference width |
 | `mouth_height` | 100 | 50–150% of the expression’s reference height |
 | `accessories` | Empty | Ordered list of wearable decorations |
+| `background` | `None` (transparent) | Optional RGB color for the canvas |
 
 Body proportions scale the entire character. Eyes and mouth scale further from
 their expression’s reference dimensions. Happy and closed eyes have no pupils.
@@ -85,7 +88,7 @@ positions.
 Run from the workspace with Cargo.
 
 ```sh
-cargo test -p poopgen --all-features
+cargo test -p poopgen --all-targets
 cargo run -p poopgen --example gallery
 ```
 
