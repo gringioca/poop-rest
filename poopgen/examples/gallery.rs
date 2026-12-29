@@ -3,7 +3,7 @@ mod files;
 
 use std::{error::Error, fmt::Write as _};
 
-use poopgen::{Accessory, EyeShape, MouthShape, Poop, Rgb, defaults};
+use poopgen::{Accessory, EyeShape, MouthShape, Poop, Rgb};
 
 const HEADER: &str = r##"<!doctype html>
 <html lang="en">
