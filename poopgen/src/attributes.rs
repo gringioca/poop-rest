@@ -1,3 +1,5 @@
+use crate::defaults;
+
 /// Visual characteristics of the poop.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct Attributes {
@@ -81,23 +83,23 @@ pub enum Accessory {
 impl Default for Attributes {
     fn default() -> Self {
         Self {
-            width: 100,
-            height: 100,
-            layers: 3,
-            layer_lines: false,
-            tilt: 0,
-            hue: 25,
-            saturation: 60,
-            lightness: 40,
-            eye_shape: EyeShape::Normal,
-            eye_width: 100,
-            eye_height: 100,
-            eye_spacing: 100,
-            pupil_size: 100,
-            mouth_shape: MouthShape::Smile,
-            mouth_width: 100,
-            mouth_height: 100,
-            accessories: Vec::new(),
+            width: defaults::WIDTH,
+            height: defaults::HEIGHT,
+            layers: defaults::LAYERS,
+            layer_lines: defaults::LAYER_LINES,
+            tilt: defaults::TILT,
+            hue: defaults::HUE,
+            saturation: defaults::SATURATION,
+            lightness: defaults::LIGHTNESS,
+            eye_shape: defaults::EYE_SHAPE,
+            eye_width: defaults::EYE_WIDTH,
+            eye_height: defaults::EYE_HEIGHT,
+            eye_spacing: defaults::EYE_SPACING,
+            pupil_size: defaults::PUPIL_SIZE,
+            mouth_shape: defaults::MOUTH_SHAPE,
+            mouth_width: defaults::MOUTH_WIDTH,
+            mouth_height: defaults::MOUTH_HEIGHT,
+            accessories: defaults::ACCESSORIES,
         }
     }
 }
