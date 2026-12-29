@@ -8,7 +8,7 @@ use utoipa_axum::{router::OpenApiRouter, routes};
         title = "poop.rest",
         description = "An API for generating poop emojis.",
         version = env!("CARGO_PKG_VERSION"),
-        contact(name = "gringioca", email = "gringioca@alves.me", url = "https://poop.rest"),
+        contact(name = "gringioca", email = "gringioca@poop.rest", url = "https://poop.rest"),
         license(name = "MIT")
     ),
     servers((url = "https://poop.rest"))
