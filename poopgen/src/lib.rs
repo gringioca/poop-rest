@@ -1,6 +1,7 @@
 #![doc = include_str!("../README.md")]
 
 mod attributes;
+pub mod defaults;
 pub mod limits;
 mod poop;
 mod render;
