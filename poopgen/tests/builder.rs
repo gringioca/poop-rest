@@ -1,26 +1,26 @@
-use poopgen::{Accessory, EyeShape, MouthShape, Poop, Rgb};
+use poopgen::{Accessory, EyeShape, MouthShape, Poop, Rgb, defaults};
 use rstest::rstest;
 
 #[rstest]
 #[case::new(Poop::new())]
 #[case::default(Poop::default())]
 fn default_attributes(#[case] poop: Poop) {
-    assert_eq!(poop.width(), 100);
-    assert_eq!(poop.height(), 100);
-    assert_eq!(poop.layers(), 3);
+    assert_eq!(poop.width(), defaults::WIDTH);
+    assert_eq!(poop.height(), defaults::HEIGHT);
+    assert_eq!(poop.layers(), defaults::LAYERS);
     assert!(!poop.layer_lines());
-    assert_eq!(poop.tilt(), 0);
-    assert_eq!(poop.hue(), 25);
-    assert_eq!(poop.saturation(), 60);
-    assert_eq!(poop.lightness(), 40);
-    assert_eq!(poop.eye_shape(), EyeShape::Normal);
-    assert_eq!(poop.eye_width(), 100);
-    assert_eq!(poop.eye_height(), 100);
-    assert_eq!(poop.eye_spacing(), 100);
-    assert_eq!(poop.pupil_size(), 100);
-    assert_eq!(poop.mouth_shape(), MouthShape::Smile);
-    assert_eq!(poop.mouth_width(), 100);
-    assert_eq!(poop.mouth_height(), 100);
+    assert_eq!(poop.tilt(), defaults::TILT);
+    assert_eq!(poop.hue(), defaults::HUE);
+    assert_eq!(poop.saturation(), defaults::SATURATION);
+    assert_eq!(poop.lightness(), defaults::LIGHTNESS);
+    assert_eq!(poop.eye_shape(), defaults::EYE_SHAPE);
+    assert_eq!(poop.eye_width(), defaults::EYE_WIDTH);
+    assert_eq!(poop.eye_height(), defaults::EYE_HEIGHT);
+    assert_eq!(poop.eye_spacing(), defaults::EYE_SPACING);
+    assert_eq!(poop.pupil_size(), defaults::PUPIL_SIZE);
+    assert_eq!(poop.mouth_shape(), defaults::MOUTH_SHAPE);
+    assert_eq!(poop.mouth_width(), defaults::MOUTH_WIDTH);
+    assert_eq!(poop.mouth_height(), defaults::MOUTH_HEIGHT);
     assert!(poop.accessories().is_empty());
     assert_eq!(poop.background(), None);
 }

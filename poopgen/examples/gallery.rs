@@ -531,11 +531,14 @@ mod tests {
             serde_json::from_str::<Value>(data).unwrap(),
             json!({
                 "attributes": {
-                    "width": 100, "height": 100, "layers": 5, "layer_lines": false, "tilt": 0,
-                    "hue": 25, "saturation": 60, "lightness": 40,
-                    "eye_shape": "normal", "eye_width": 100, "eye_height": 100,
-                    "eye_spacing": 100, "pupil_size": 100,
-                    "mouth_shape": "smile", "mouth_width": 100, "mouth_height": 100,
+                    "width": defaults::WIDTH, "height": defaults::HEIGHT,
+                    "layers": 5, "layer_lines": defaults::LAYER_LINES, "tilt": defaults::TILT,
+                    "hue": defaults::HUE, "saturation": defaults::SATURATION,
+                    "lightness": defaults::LIGHTNESS, "eye_shape": "normal",
+                    "eye_width": defaults::EYE_WIDTH, "eye_height": defaults::EYE_HEIGHT,
+                    "eye_spacing": defaults::EYE_SPACING, "pupil_size": defaults::PUPIL_SIZE,
+                    "mouth_shape": "smile", "mouth_width": defaults::MOUTH_WIDTH,
+                    "mouth_height": defaults::MOUTH_HEIGHT,
                     "accessories": []
                 },
                 "render_options": {"background": expected}
