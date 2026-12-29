@@ -94,7 +94,7 @@ mod tests {
         );
         assert_eq!(doc["info"]["version"], env!("CARGO_PKG_VERSION"));
         assert_eq!(doc["info"]["contact"]["name"], "gringioca");
-        assert_eq!(doc["info"]["contact"]["email"], "gringioca@alves.me");
+        assert_eq!(doc["info"]["contact"]["email"], "gringioca@poop.rest");
         assert_eq!(doc["info"]["contact"]["url"], "https://poop.rest");
         assert_eq!(doc["info"]["license"]["name"], "MIT");
         assert_eq!(doc["servers"][0]["url"], "https://poop.rest");
