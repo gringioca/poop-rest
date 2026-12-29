@@ -23,8 +23,8 @@ serde_norway = "0.9"
 tokio = "1"
 tower = "0.5"
 usvg = "0.51"
-utoipa = "5"
-utoipa-axum = "0.2"
+utoipa = "6"
+utoipa-axum = "0.3"
 
 [profile.release]
 lto = true
