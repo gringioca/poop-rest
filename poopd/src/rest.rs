@@ -5,9 +5,9 @@ use axum::{
 };
 
 mod attributes;
-mod custom;
 mod daily;
 mod openapi;
+mod poop;
 mod random;
 mod seed;
 
@@ -23,8 +23,8 @@ pub(crate) fn http_router() -> Result<Router, Box<dyn std::error::Error>> {
 pub(crate) fn assembled_api() -> (Router, utoipa::openapi::OpenApi) {
     openapi::router()
         .merge(attributes::router())
-        .merge(custom::router())
         .merge(daily::router())
+        .merge(poop::router())
         .merge(random::router())
         .merge(seed::router())
         .split_for_parts()
@@ -59,7 +59,7 @@ mod tests {
             ),
             ("/api/attributes".to_owned(), "/api/attributes".to_owned()),
         ];
-        for base in ["random", "custom", "daily", "seed/example"] {
+        for base in ["random", "poop", "daily", "seed/example"] {
             for suffix in ["", ".json", ".svg", ".png"] {
                 let path = format!("/api/{base}{suffix}");
                 let documented = path.replace("seed/example", "seed/{seed}");
