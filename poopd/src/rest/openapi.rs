@@ -8,7 +8,7 @@ use utoipa_axum::{router::OpenApiRouter, routes};
         title = "poop.rest",
         description = "An API for generating poop emojis.",
         version = env!("CARGO_PKG_VERSION"),
-        contact(name = "gringioca", email = "gringioca@alves.me", url = "https://poop.rest"),
+        contact(name = "gringioca", email = "gringioca@poop.rest", url = "https://poop.rest"),
         license(name = "MIT")
     ),
     servers((url = "https://poop.rest"))
@@ -94,7 +94,7 @@ mod tests {
         );
         assert_eq!(doc["info"]["version"], env!("CARGO_PKG_VERSION"));
         assert_eq!(doc["info"]["contact"]["name"], "gringioca");
-        assert_eq!(doc["info"]["contact"]["email"], "gringioca@alves.me");
+        assert_eq!(doc["info"]["contact"]["email"], "gringioca@poop.rest");
         assert_eq!(doc["info"]["contact"]["url"], "https://poop.rest");
         assert_eq!(doc["info"]["license"]["name"], "MIT");
         assert_eq!(doc["servers"][0]["url"], "https://poop.rest");
