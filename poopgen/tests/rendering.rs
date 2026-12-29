@@ -12,7 +12,7 @@ fn nodes<'a, 'input>(
 }
 
 fn tree(svg: &str) -> usvg::Tree {
-    usvg::Tree::from_str(svg, &usvg::Options::default()).unwrap()
+    usvg::Tree::from_str(svg, &usvg::Options::default(), &usvg::Resolvers::default()).unwrap()
 }
 
 fn near(a: f32, b: f32) {
@@ -30,6 +30,7 @@ fn bounds(svg: &str, class: &str, index: usize) -> usvg::Rect {
         .node_by_id("measure")
         .unwrap()
         .abs_stroke_bounding_box()
+        .expect("measured element should have a stroke bounding box")
 }
 
 #[test]
@@ -49,7 +50,11 @@ fn default_is_a_standalone_transparent_svg_with_a_face() {
     assert!(!doc.descendants().any(|node| node.attribute("id").is_some()));
     let tree = tree(&svg);
     near(tree.size().width(), 400.0);
-    assert!(tree.root().abs_stroke_bounding_box().width() > 200.0);
+    let bbox = tree
+        .root()
+        .abs_stroke_bounding_box()
+        .expect("SVG root should have a stroke bounding box");
+    assert!(bbox.width() > 200.0);
 }
 
 #[rstest]
@@ -252,7 +257,11 @@ fn numeric_bounds_change_the_rendered_image(
 ) {
     let render_value = |value| {
         let svg = build(value).to_svg();
-        assert!(tree(&svg).root().abs_stroke_bounding_box().width() > 0.0);
+        let bbox = tree(&svg)
+            .root()
+            .abs_stroke_bounding_box()
+            .expect("SVG root should have a stroke bounding box");
+        assert!(bbox.width() > 0.0);
         svg
     };
     assert_ne!(render_value(min), render_value(max));
@@ -389,7 +398,10 @@ fn extreme_combinations_fit(
             Accessory::ClockNecklace,
         ])
         .to_svg();
-    let bbox = tree(&svg).root().abs_stroke_bounding_box();
+    let bbox = tree(&svg)
+        .root()
+        .abs_stroke_bounding_box()
+        .expect("SVG root should have a stroke bounding box");
     assert!(fits(bbox), "{bbox:?}");
 }
 
@@ -468,7 +480,11 @@ proptest! {
         prop_assert_eq!(nodes(&doc, "background").count(), usize::from(color.is_some()));
         let poop = poop.without_background();
         prop_assert_eq!(&clear, &poop.to_svg());
-        prop_assert!(fits(tree(&clear).root().abs_stroke_bounding_box()));
+        let bbox = tree(&clear)
+            .root()
+            .abs_stroke_bounding_box()
+            .expect("SVG root should have a stroke bounding box");
+        prop_assert!(fits(bbox));
         let left = bounds(&clear, "eye", 0);
         let right = bounds(&clear, "eye", 1);
         let mouth = bounds(&clear, "mouth", 0);
