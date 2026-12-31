@@ -83,12 +83,51 @@ eyewear, mustache, and neckwear. All accessories tilt with the character. The
 clock necklace uses a gold chain, an oversized analog face, and fixed hand
 positions.
 
+## Serialization
+
+Enable the optional `serde` feature by adding `features = ["serde"]` to your
+`poopgen` dependency in `Cargo.toml`. The example also uses `serde_json`.
+
+```rust
+# #[cfg(feature = "serde")]
+use poopgen::{Poop, Rgb};
+
+# #[cfg(feature = "serde")]
+fn main() -> serde_json::Result<()> {
+    let poop = Poop::new().with_background(Rgb { r: 255, g: 128, b: 0 });
+    let json = serde_json::to_string(&poop)?;
+    let restored: Poop = serde_json::from_str(&json)?;
+    assert_eq!(restored, poop);
+    Ok(())
+}
+# #[cfg(not(feature = "serde"))]
+# fn main() {}
+```
+
+In JSON, `Poop` serializes as a single flat object containing all fields in the
+attributes table, including fields with default values. Deserialization
+requires every field and rejects unknown fields. It also accepts a complete
+JSON array with values in the order shown in the table.
+
+Eye shapes, mouth shapes, and accessories serialize as snake_case strings such
+as `"tongue_out"`. RGB colors serialize as six uppercase hexadecimal characters
+without a prefix, as in `"FF8000"`. Deserialization also accepts lowercase
+hexadecimal and an optional `#` prefix. Use an explicit `null` for a transparent
+background.
+
+Deserialization rejects numeric values outside the ranges in `poopgen::limits`.
+The builder clamps those values to the supported ranges. If all fields can be
+read as their expected types, range violations are reported together.
+Structural and type errors may fail fast. Deserialization removes duplicate
+accessories in first-occurrence order and retains conflicting accessories.
+
 ## Tests and visual gallery
 
 Run from the workspace with Cargo.
 
 ```sh
 cargo test -p poopgen --all-targets
+cargo test -p poopgen --features serde
 cargo run -p poopgen --example gallery
 ```
 
@@ -97,7 +136,7 @@ in a browser to compare the default emoji and its variations. The gallery embeds
 the SVGs and styling and works directly from disk. Expand **Attributes and
 rendering options** below an image to see its complete values.
 
-The library has no production dependencies. The gallery uses `serde_json` for
-its metadata. Tests use `rstest` for named cases, `proptest` for reproducible
-combined inputs, `roxmltree` and `usvg` for XML and SVG geometry checks, and
-`insta` for reviewed SVG snapshots.
+The library has no production dependencies when the `serde` feature is disabled.
+The gallery uses `serde_json` for its metadata. Tests use `rstest` for named
+cases, `proptest` for reproducible combined inputs, `roxmltree` and `usvg` for
+XML and SVG geometry checks, and `insta` for reviewed SVG snapshots.

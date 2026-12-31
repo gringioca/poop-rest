@@ -1,3 +1,6 @@
+#[cfg(feature = "serde")]
+mod serde_impl;
+
 use crate::{
     Accessory, EyeShape, MouthShape, Rgb,
     attributes::Attributes,
@@ -14,6 +17,11 @@ use crate::{
 /// Builder methods consume and return the poop, preserving other settings.
 /// Numeric attributes are clamped to their supported ranges; see [`limits`].
 ///
+/// With the `serde` feature, `Poop` serializes as a flat set of fields,
+/// including defaults. Deserialization requires every field and rejects
+/// unknown fields and out-of-range numeric attributes. Duplicate accessories
+/// are removed as in [`Poop::with_accessories`].
+///
 /// # Examples
 ///
 /// ```
@@ -28,9 +36,13 @@ use crate::{
 /// assert_eq!(poop.eye_shape(), EyeShape::Happy);
 /// ```
 #[must_use]
-#[derive(Debug, Default)]
+#[derive(Debug, Default, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "serde", serde(try_from = "serde_impl::FlatPoop"))]
 pub struct Poop {
+    #[cfg_attr(feature = "serde", serde(flatten))]
     attributes: Attributes,
+    #[cfg_attr(feature = "serde", serde(flatten))]
     render_options: RenderOptions,
 }
 

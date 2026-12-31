@@ -5,24 +5,15 @@ mod mouth;
 
 use std::fmt::Write as _;
 
+use crate::Rgb;
 use crate::attributes::Attributes;
 
 const CANVAS: u16 = 400;
 const CENTER: u16 = CANVAS / 2;
 
-/// An RGB color with 8-bit red, green, and blue channels.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Rgb {
-    /// Red channel.
-    pub r: u8,
-    /// Green channel.
-    pub g: u8,
-    /// Blue channel.
-    pub b: u8,
-}
-
 /// Canvas presentation options.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize))]
 pub(crate) struct RenderOptions {
     /// Canvas fill. The default (`None`) leaves the canvas transparent.
     pub(crate) background: Option<Rgb>,
