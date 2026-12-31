@@ -1,29 +1,46 @@
 #![cfg(feature = "serde")]
 
-use poopgen::{Accessory, EyeShape, MouthShape};
+use poopgen::{Accessory, MouthShape};
 
 mod eye_shape {
-    use super::*;
+    use poopgen::EyeShape;
+    use rstest::rstest;
 
-    #[test]
-    fn serialize() {
+    #[rstest]
+    #[case::normal(EyeShape::Normal, r#""normal""#)]
+    #[case::happy(EyeShape::Happy, r#""happy""#)]
+    #[case::sleepy(EyeShape::Sleepy, r#""sleepy""#)]
+    #[case::angry(EyeShape::Angry, r#""angry""#)]
+    #[case::surprised(EyeShape::Surprised, r#""surprised""#)]
+    #[case::closed(EyeShape::Closed, r#""closed""#)]
+    #[case::crossed(EyeShape::Crossed, r#""crossed""#)]
+    fn serialize(#[case] eye_shape: EyeShape, #[case] serialized: &str) {
+        assert_eq!(serde_json::to_string(&eye_shape).unwrap(), serialized);
+    }
+
+    #[rstest]
+    #[case::normal(EyeShape::Normal, r#""normal""#)]
+    #[case::happy(EyeShape::Happy, r#""happy""#)]
+    #[case::sleepy(EyeShape::Sleepy, r#""sleepy""#)]
+    #[case::angry(EyeShape::Angry, r#""angry""#)]
+    #[case::surprised(EyeShape::Surprised, r#""surprised""#)]
+    #[case::closed(EyeShape::Closed, r#""closed""#)]
+    #[case::crossed(EyeShape::Crossed, r#""crossed""#)]
+    fn deserialize(#[case] eye_shape: EyeShape, #[case] serialized: &str) {
         assert_eq!(
-            serde_json::to_string(&EyeShape::Happy).unwrap(),
-            r#""happy""#
+            serde_json::from_str::<EyeShape>(serialized).unwrap(),
+            eye_shape
         );
     }
 
-    #[test]
-    fn deserialize() {
-        assert_eq!(
-            serde_json::from_str::<EyeShape>(r#""happy""#).unwrap(),
-            EyeShape::Happy
-        );
-    }
-
-    #[test]
-    fn reject_unknown_variant() {
-        assert!(serde_json::from_str::<EyeShape>(r#""invalid""#).is_err());
+    #[rstest]
+    #[case::unknown(r#""unknown""#)]
+    #[case::uppercase(r#""Normal""#)]
+    #[case::empty(r#""""#)]
+    #[case::number("42")]
+    #[case::null("null")]
+    fn deserialize_invalid(#[case] input: &str) {
+        assert!(serde_json::from_str::<EyeShape>(input).is_err());
     }
 }
 
