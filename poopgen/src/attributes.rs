@@ -41,6 +41,8 @@ pub(crate) struct Attributes {
 
 /// Eye expression. Happy and closed eyes have no pupils.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "serde", serde(rename_all = "snake_case"))]
 pub enum EyeShape {
     #[default]
     Normal,
