@@ -84,7 +84,7 @@ mod mouth_shape {
 
     #[apply(invalid_enum_cases)]
     #[case::uppercase(r#""Smile""#)]
-    #[case::uppercase(r#""tongueOut""#)]
+    #[case::camel_case(r#""tongueOut""#)]
     fn deserialize_invalid(#[case] input: &str) {
         assert!(serde_json::from_str::<MouthShape>(input).is_err());
     }
@@ -124,7 +124,7 @@ mod accessory {
 
     #[apply(invalid_enum_cases)]
     #[case::uppercase(r#""Glasses""#)]
-    #[case::uppercase(r#""bowTie""#)]
+    #[case::camel_case(r#""bowTie""#)]
     fn deserialize_invalid(#[case] input: &str) {
         assert!(serde_json::from_str::<Accessory>(input).is_err());
     }
