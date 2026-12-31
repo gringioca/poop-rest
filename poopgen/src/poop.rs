@@ -1,3 +1,6 @@
+#[cfg(feature = "serde")]
+mod serde_impl;
+
 use crate::{
     Accessory, EyeShape, MouthShape, Rgb,
     attributes::Attributes,
@@ -28,9 +31,13 @@ use crate::{
 /// assert_eq!(poop.eye_shape(), EyeShape::Happy);
 /// ```
 #[must_use]
-#[derive(Debug, Default)]
+#[derive(Debug, Default, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "serde", serde(try_from = "serde_impl::FlatPoop"))]
 pub struct Poop {
+    #[cfg_attr(feature = "serde", serde(flatten))]
     attributes: Attributes,
+    #[cfg_attr(feature = "serde", serde(flatten))]
     render_options: RenderOptions,
 }
 
