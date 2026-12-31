@@ -11,9 +11,11 @@ rust-version.workspace = true
 
 [features]
 serde = ["dep:serde"]
+utoipa = ["dep:utoipa", "serde"]
 
 [dependencies]
 serde = { workspace = true, optional = true, features = ["derive"] }
+utoipa = { workspace = true, optional = true }
 
 [dev-dependencies]
 insta = { workspace = true, default-features = false }

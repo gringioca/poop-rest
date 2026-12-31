@@ -65,6 +65,22 @@ impl<'de> serde::Deserialize<'de> for Rgb {
     }
 }
 
+#[cfg(feature = "utoipa")]
+impl utoipa::PartialSchema for Rgb {
+    fn schema() -> utoipa::openapi::RefOr<utoipa::openapi::schema::Schema> {
+        use utoipa::openapi::schema::{ObjectBuilder, Type};
+
+        ObjectBuilder::new()
+            .schema_type(Type::String)
+            .pattern(Some("^[0-9a-fA-F]{6}$"))
+            .build()
+            .into()
+    }
+}
+
+#[cfg(feature = "utoipa")]
+impl utoipa::ToSchema for Rgb {}
+
 #[cfg(test)]
 mod tests {
     use super::*;

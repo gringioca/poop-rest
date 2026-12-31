@@ -45,6 +45,7 @@ pub(crate) struct Attributes {
 #[cfg_attr(test, derive(strum::VariantArray))]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[cfg_attr(feature = "serde", serde(rename_all = "snake_case"))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub enum EyeShape {
     #[default]
     Normal,
@@ -73,6 +74,7 @@ impl EyeShape {
 #[cfg_attr(test, derive(strum::VariantArray))]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[cfg_attr(feature = "serde", serde(rename_all = "snake_case"))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub enum MouthShape {
     #[default]
     Smile,
@@ -102,6 +104,7 @@ impl MouthShape {
 #[cfg_attr(test, derive(strum::VariantArray))]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[cfg_attr(feature = "serde", serde(rename_all = "snake_case"))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub enum Accessory {
     Glasses,
     Sunglasses,
