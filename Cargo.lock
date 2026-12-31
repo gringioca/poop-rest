@@ -618,7 +618,7 @@ dependencies = [
 
 [[package]]
 name = "poopgen"
-version = "0.0.3-dev"
+version = "0.0.4-dev"
 dependencies = [
  "insta",
  "proptest",
