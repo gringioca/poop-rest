@@ -139,11 +139,12 @@ impl TryFrom<FlatPoop> for Poop {
                 mouth_shape: input.mouth_shape,
                 mouth_width: input.mouth_width,
                 mouth_height: input.mouth_height,
-                accessories: input.accessories,
+                accessories: Default::default(),
             },
             render_options: RenderOptions {
                 background: input.background,
             },
-        })
+        }
+        .with_accessories(input.accessories))
     }
 }
