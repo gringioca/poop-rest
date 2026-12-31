@@ -17,6 +17,11 @@ use crate::{
 /// Builder methods consume and return the poop, preserving other settings.
 /// Numeric attributes are clamped to their supported ranges; see [`limits`].
 ///
+/// With the `serde` feature, `Poop` serializes as a flat set of fields,
+/// including defaults. Deserialization requires every field and rejects
+/// unknown fields and out-of-range numeric attributes. Duplicate accessories
+/// are removed as in [`Poop::with_accessories`].
+///
 /// # Examples
 ///
 /// ```

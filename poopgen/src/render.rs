@@ -17,6 +17,9 @@ const CENTER: u16 = CANVAS / 2;
 /// when parsing. Both uppercase and lowercase digits are supported.
 ///
 /// Formats as six uppercase hexadecimal digits without a `#` prefix.
+/// With the `serde` feature, serialization uses the same string as
+/// [`Display`](std::fmt::Display) and deserialization uses the same parsing
+/// rules as [`FromStr`](std::str::FromStr).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Rgb {
     /// Red channel.
