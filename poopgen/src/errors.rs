@@ -36,6 +36,7 @@ impl Display for PoopValidationError {
     }
 }
 
+/// Describes an attribute value outside its inclusive allowable range.
 #[cfg(feature = "serde")]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) struct RangeViolation {
@@ -45,7 +46,6 @@ pub(crate) struct RangeViolation {
     pub(crate) max: i32,
 }
 
-/// Describes an attribute value outside its inclusive allowable range.
 #[cfg(feature = "serde")]
 impl Display for RangeViolation {
     fn fmt(&self, f: &mut Formatter<'_>) -> Result {
