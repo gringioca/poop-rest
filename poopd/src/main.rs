@@ -4,6 +4,8 @@ use tokio::net::TcpListener;
 
 mod config;
 mod rest;
+mod shutdown;
+
 use config::{Command, Config};
 
 #[tokio::main]
@@ -20,6 +22,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     let http_listener = TcpListener::bind(SocketAddr::new(config.ip, config.port)).await?;
 
-    axum::serve(http_listener, rest::http_router()?).await?;
+    axum::serve(http_listener, rest::http_router()?)
+        .with_graceful_shutdown(shutdown::signal())
+        .await?;
     Ok(())
 }
