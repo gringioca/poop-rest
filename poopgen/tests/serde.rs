@@ -5,7 +5,9 @@ use poopgen::{Accessory, MouthShape};
 mod eye_shape {
     use poopgen::EyeShape;
     use rstest::rstest;
+    use rstest_reuse::{self, apply, template};
 
+    #[template]
     #[rstest]
     #[case::normal(EyeShape::Normal, r#""normal""#)]
     #[case::happy(EyeShape::Happy, r#""happy""#)]
@@ -14,18 +16,14 @@ mod eye_shape {
     #[case::surprised(EyeShape::Surprised, r#""surprised""#)]
     #[case::closed(EyeShape::Closed, r#""closed""#)]
     #[case::crossed(EyeShape::Crossed, r#""crossed""#)]
+    fn eye_shape_cases(#[case] eye_shape: EyeShape, #[case] serialized: &str) {}
+
+    #[apply(eye_shape_cases)]
     fn serialize(#[case] eye_shape: EyeShape, #[case] serialized: &str) {
         assert_eq!(serde_json::to_string(&eye_shape).unwrap(), serialized);
     }
 
-    #[rstest]
-    #[case::normal(EyeShape::Normal, r#""normal""#)]
-    #[case::happy(EyeShape::Happy, r#""happy""#)]
-    #[case::sleepy(EyeShape::Sleepy, r#""sleepy""#)]
-    #[case::angry(EyeShape::Angry, r#""angry""#)]
-    #[case::surprised(EyeShape::Surprised, r#""surprised""#)]
-    #[case::closed(EyeShape::Closed, r#""closed""#)]
-    #[case::crossed(EyeShape::Crossed, r#""crossed""#)]
+    #[apply(eye_shape_cases)]
     fn deserialize(#[case] eye_shape: EyeShape, #[case] serialized: &str) {
         assert_eq!(
             serde_json::from_str::<EyeShape>(serialized).unwrap(),

@@ -20,5 +20,6 @@ insta = { workspace = true, default-features = false }
 proptest = { workspace = true, default-features = false, features = ["std"] }
 roxmltree.workspace = true
 rstest = { workspace = true, default-features = false }
+rstest_reuse.workspace = true
 serde_json.workspace = true
 usvg = { workspace = true, default-features = false }
