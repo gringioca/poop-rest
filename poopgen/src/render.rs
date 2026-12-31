@@ -27,13 +27,6 @@ pub struct Rgb {
     pub b: u8,
 }
 
-/// Canvas presentation options.
-#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
-pub(crate) struct RenderOptions {
-    /// Canvas fill. The default (`None`) leaves the canvas transparent.
-    pub(crate) background: Option<Rgb>,
-}
-
 impl std::str::FromStr for Rgb {
     type Err = ParseRgbError;
 
@@ -78,6 +71,14 @@ impl<'de> serde::Deserialize<'de> for Rgb {
 
         input.parse::<Rgb>().map_err(serde::de::Error::custom)
     }
+}
+
+/// Canvas presentation options.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize))]
+pub(crate) struct RenderOptions {
+    /// Canvas fill. The default (`None`) leaves the canvas transparent.
+    pub(crate) background: Option<Rgb>,
 }
 
 /// Render a standalone SVG deterministically from the supplied inputs.

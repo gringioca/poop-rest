@@ -2,6 +2,7 @@ use crate::defaults;
 
 /// Visual characteristics of the poop.
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize))]
 pub(crate) struct Attributes {
     /// Body width in percent (60–140, default 100).
     pub(crate) width: u8,
