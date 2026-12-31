@@ -2,7 +2,23 @@
 
 use poopgen::{Accessory, MouthShape};
 
+mod common {
+    use rstest_reuse::template;
+
+    #[template]
+    #[rstest]
+    #[case::unknown(r#""unknown""#)]
+    #[case::empty(r#""""#)]
+    #[case::number("42")]
+    #[case::boolean("true")]
+    #[case::null("null")]
+    #[case::array("[]")]
+    #[case::object("{}")]
+    fn invalid_enum_cases(#[case] input: &str) {}
+}
+
 mod eye_shape {
+    use super::common::invalid_enum_cases;
     use poopgen::EyeShape;
     use rstest::rstest;
     use rstest_reuse::{self, apply, template};
@@ -31,12 +47,8 @@ mod eye_shape {
         );
     }
 
-    #[rstest]
-    #[case::unknown(r#""unknown""#)]
+    #[apply(invalid_enum_cases)]
     #[case::uppercase(r#""Normal""#)]
-    #[case::empty(r#""""#)]
-    #[case::number("42")]
-    #[case::null("null")]
     fn deserialize_invalid(#[case] input: &str) {
         assert!(serde_json::from_str::<EyeShape>(input).is_err());
     }
