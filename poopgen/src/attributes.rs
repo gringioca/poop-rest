@@ -72,6 +72,8 @@ pub enum MouthShape {
 /// Wearable decorations. Repeated items render once. The conflicts are glasses
 /// and sunglasses, the four kinds of headwear, and the bow tie and clock necklace.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "serde", serde(rename_all = "snake_case"))]
 pub enum Accessory {
     Glasses,
     Sunglasses,
