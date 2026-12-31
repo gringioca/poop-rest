@@ -2,6 +2,7 @@
 
 mod attributes;
 pub mod defaults;
+pub mod errors;
 pub mod limits;
 mod poop;
 mod render;
