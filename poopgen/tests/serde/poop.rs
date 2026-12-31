@@ -267,7 +267,7 @@ fn deserialize_invalid_field(#[case] field: &str, #[case] value: Value) {
 
 #[rstest]
 #[case::unknown("unknown", json!(123))]
-#[case::misspelled("widht", json!(100))]
+#[case::incorrect_name("body_width", json!(100))]
 #[case::nested_attributes("attributes", json!({}))]
 #[case::nested_render_options("render_options", json!({}))]
 fn deserialize_unknown_field(#[case] field: &str, #[case] value: Value) {
