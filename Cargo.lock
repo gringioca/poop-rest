@@ -607,7 +607,9 @@ version = "0.0.2-r1"
 dependencies = [
  "axum",
  "clap",
+ "poopgen",
  "rstest",
+ "serde",
  "serde_json",
  "serde_norway",
  "tokio",
@@ -629,6 +631,7 @@ dependencies = [
  "serde_json",
  "strum",
  "usvg",
+ "utoipa",
 ]
 
 [[package]]

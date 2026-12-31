@@ -15,6 +15,7 @@ rust-version = "1.99"
 axum = "0.8"
 clap = "4"
 insta = "1"
+poopgen = { path = "poopgen" }
 proptest = "1"
 roxmltree = "0.21"
 rstest = "0.29"
