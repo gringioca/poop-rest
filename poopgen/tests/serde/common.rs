@@ -9,4 +9,4 @@ use rstest_reuse::template;
 #[case::null("null")]
 #[case::array("[]")]
 #[case::object("{}")]
-fn invalid_enum_cases(#[case] input: &str) {}
+fn invalid_string_cases(#[case] input: &str) {}

@@ -1,4 +1,4 @@
-use super::common::invalid_enum_cases;
+use super::common::invalid_string_cases;
 use poopgen::EyeShape;
 use rstest::rstest;
 use rstest_reuse::{self, apply, template};
@@ -27,7 +27,15 @@ fn deserialize(#[case] eye_shape: EyeShape, #[case] serialized: &str) {
     );
 }
 
-#[apply(invalid_enum_cases)]
+#[test]
+fn deserialize_externally_tagged() {
+    assert_eq!(
+        serde_json::from_str::<EyeShape>(r#"{"normal": null}"#).unwrap(),
+        EyeShape::Normal
+    );
+}
+
+#[apply(invalid_string_cases)]
 #[case::uppercase(r#""Normal""#)]
 fn deserialize_invalid(#[case] input: &str) {
     assert!(serde_json::from_str::<EyeShape>(input).is_err());

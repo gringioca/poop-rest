@@ -1,3 +1,4 @@
+use super::common::invalid_string_cases;
 use poopgen::Rgb;
 use rstest::rstest;
 use rstest_reuse::{self, apply, template};
@@ -26,16 +27,12 @@ fn deserialize(#[case] rgb: Rgb, #[case] serialized: &str) {
     assert_eq!(serde_json::from_str::<Rgb>(serialized).unwrap(), rgb);
 }
 
-#[rstest]
-#[case::empty(r#""""#)]
+#[apply(invalid_string_cases)]
 #[case::too_short(r#""FFFFF""#)]
 #[case::too_long(r#""FFFFFFF""#)]
 #[case::invalid_character(r#""GGGGGG""#)]
-#[case::number("42")]
-#[case::boolean("true")]
-#[case::null("null")]
-#[case::array("[255, 255, 255]")]
-#[case::object(r#"{"r":255,"g":255,"b":255}"#)]
-fn deserialize_invalid(#[case] serialized: &str) {
-    assert!(serde_json::from_str::<Rgb>(serialized).is_err());
+#[case::channel_array("[255, 255, 255]")]
+#[case::channel_object(r#"{"r":255,"g":255,"b":255}"#)]
+fn deserialize_invalid(#[case] input: &str) {
+    assert!(serde_json::from_str::<Rgb>(input).is_err());
 }

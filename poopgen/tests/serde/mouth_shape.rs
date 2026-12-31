@@ -1,4 +1,4 @@
-use super::common::invalid_enum_cases;
+use super::common::invalid_string_cases;
 use poopgen::MouthShape;
 use rstest::rstest;
 use rstest_reuse::{self, apply, template};
@@ -27,7 +27,15 @@ fn deserialize(#[case] mouth_shape: MouthShape, #[case] serialized: &str) {
     );
 }
 
-#[apply(invalid_enum_cases)]
+#[test]
+fn deserialize_externally_tagged() {
+    assert_eq!(
+        serde_json::from_str::<MouthShape>(r#"{"smile": null}"#).unwrap(),
+        MouthShape::Smile
+    );
+}
+
+#[apply(invalid_string_cases)]
 #[case::uppercase(r#""Smile""#)]
 #[case::camel_case(r#""tongueOut""#)]
 fn deserialize_invalid(#[case] input: &str) {

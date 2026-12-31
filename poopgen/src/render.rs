@@ -183,6 +183,7 @@ mod tests {
     #[case::positive_sign("+F0000")]
     #[case::negative_sign("-F0000")]
     #[case::unicode("é1234")]
+    #[case::unicode_across_byte_boundary("1é123")]
     fn from_str_invalid(#[case] hex: &str) {
         assert_eq!(hex.parse::<Rgb>(), Err(ParseRgbError));
     }

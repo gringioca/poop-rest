@@ -93,6 +93,21 @@ fn deserialize(#[case] poop: Poop, #[case] serialized: Value) {
     assert_eq!(serde_json::from_value::<Poop>(serialized).unwrap(), poop);
 }
 
+#[test]
+fn deserialize_positional_sequence() {
+    let serialized = r#"[
+        120, 90, 4, true, -15, 123, 80, 50,
+        "happy", 110, 90, 110, 80,
+        "grin", 120, 80,
+        ["glasses", "top_hat"], "FF8000"
+    ]"#;
+
+    assert_eq!(
+        serde_json::from_str::<Poop>(serialized).unwrap(),
+        custom_poop()
+    );
+}
+
 #[apply(poop_cases)]
 fn round_trip(#[case] poop: Poop, #[case] serialized: Value) {
     let json = serde_json::to_string(&poop).unwrap();
@@ -132,7 +147,14 @@ fn deserialize_missing_field(#[case] field: &str) {
 
     serialized.as_object_mut().unwrap().remove(field);
 
-    assert!(serde_json::from_value::<Poop>(serialized).is_err());
+    let error = serde_json::from_value::<Poop>(serialized)
+        .unwrap_err()
+        .to_string();
+
+    assert!(
+        error.contains(&format!("missing field `{field}`")),
+        "{error}"
+    );
 }
 
 #[apply(required_fields)]
@@ -148,7 +170,14 @@ fn deserialize_duplicate_field(#[case] field: &str) {
         value
     );
 
-    assert!(serde_json::from_str::<Poop>(&duplicate).is_err());
+    let error = serde_json::from_str::<Poop>(&duplicate)
+        .unwrap_err()
+        .to_string();
+
+    assert!(
+        error.contains(&format!("duplicate field `{field}`")),
+        "{error}"
+    );
 }
 
 // Attribute range validation
@@ -259,6 +288,26 @@ fn deserialize_unknown_field(#[case] field: &str, #[case] value: Value) {
 #[case::boolean(json!(true))]
 fn deserialize_invalid(#[case] serialized: Value) {
     assert!(serde_json::from_value::<Poop>(serialized).is_err());
+}
+
+// Accessory handling
+
+#[rstest]
+#[case::duplicates(
+    json!(["top_hat", "glasses", "glasses", "bow_tie", "top_hat"]),
+    &[Accessory::TopHat, Accessory::Glasses, Accessory::BowTie]
+)]
+#[case::conflicts(
+    json!(["sunglasses", "glasses"]),
+    &[Accessory::Sunglasses, Accessory::Glasses]
+)]
+fn deserialize_accessories(#[case] accessories: Value, #[case] expected: &[Accessory]) {
+    let mut serialized = default_json();
+    serialized["accessories"] = accessories;
+
+    let poop = serde_json::from_value::<Poop>(serialized).unwrap();
+
+    assert_eq!(poop.accessories(), expected);
 }
 
 // Background handling
