@@ -1,6 +1,6 @@
 #![cfg(feature = "serde")]
 
-use poopgen::EyeShape;
+use poopgen::{EyeShape, MouthShape};
 
 mod eye_shape {
     use super::*;
@@ -24,5 +24,30 @@ mod eye_shape {
     #[test]
     fn reject_unknown_variant() {
         assert!(serde_json::from_str::<EyeShape>(r#""invalid""#).is_err());
+    }
+}
+
+mod mouth_shape {
+    use super::*;
+
+    #[test]
+    fn serialize() {
+        assert_eq!(
+            serde_json::to_string(&MouthShape::TongueOut).unwrap(),
+            r#""tongue_out""#
+        );
+    }
+
+    #[test]
+    fn deserialize() {
+        assert_eq!(
+            serde_json::from_str::<MouthShape>(r#""tongue_out""#).unwrap(),
+            MouthShape::TongueOut
+        );
+    }
+
+    #[test]
+    fn reject_unknown_variant() {
+        assert!(serde_json::from_str::<MouthShape>(r#""invalid""#).is_err());
     }
 }

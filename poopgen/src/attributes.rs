@@ -56,6 +56,8 @@ pub enum EyeShape {
 
 /// Mouth expression. Height scales the contours, including those of the line expressions.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "serde", serde(rename_all = "snake_case"))]
 pub enum MouthShape {
     #[default]
     Smile,
