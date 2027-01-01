@@ -1,23 +1,37 @@
 use super::not_implemented_response;
+use crate::poop::Poop;
+use axum::Json;
 use axum::response::Response;
 use utoipa_axum::{router::OpenApiRouter, routes};
 
 #[utoipa::path(
     get,
     path = "/api/poop",
-    responses((status = 501, description = "Not implemented"))
+    responses(
+        (
+            status = 200,
+            description = "A representation of a Poop",
+            body = Poop
+        )
+    )
 )]
-async fn poop() -> Response {
-    not_implemented_response()
+async fn poop() -> Json<Poop> {
+    poop_json().await
 }
 
 #[utoipa::path(
     get,
     path = "/api/poop.json",
-    responses((status = 501, description = "Not implemented"))
+    responses(
+        (
+            status = 200,
+            description = "A representation of a Poop",
+            body = Poop
+        )
+    )
 )]
-async fn poop_json() -> Response {
-    not_implemented_response()
+async fn poop_json() -> Json<Poop> {
+    Json(Poop::default())
 }
 
 #[utoipa::path(

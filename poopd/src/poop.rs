@@ -1,7 +1,8 @@
 use poopgen::{Accessory, EyeShape, MouthShape, Rgb};
+use serde::Serialize;
+use utoipa::ToSchema;
 
-#[derive(serde::Serialize)]
-#[serde(deny_unknown_fields)]
+#[derive(Serialize, ToSchema)]
 pub(crate) struct Poop {
     pub(crate) width: u8,
     pub(crate) height: u8,
