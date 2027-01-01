@@ -178,11 +178,12 @@ mod tests {
 
     #[tokio::test]
     async fn attributes_endpoint_returns_metadata() {
+        const PATH_STR: &str = "/api/attributes";
         let (app, _) = router().split_for_parts();
         let response = app
             .oneshot(
                 Request::builder()
-                    .uri("/api/attributes")
+                    .uri(PATH_STR)
                     .body(Body::empty())
                     .unwrap(),
             )
