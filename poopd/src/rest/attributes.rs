@@ -167,25 +167,122 @@ pub(super) fn router() -> OpenApiRouter {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use axum::body::to_bytes;
+    use axum::http::header;
     use axum::{
         body::Body,
         http::{Request, StatusCode},
     };
+    use serde_json::{Value, json};
     use tower::ServiceExt;
 
     #[tokio::test]
-    async fn attributes_endpoint_not_implemented_response() {
-        let path_str = "/api/attributes";
+    async fn attributes_endpoint_returns_metadata() {
         let (app, _) = router().split_for_parts();
         let response = app
             .oneshot(
                 Request::builder()
-                    .uri(path_str)
+                    .uri("/api/attributes")
                     .body(Body::empty())
                     .unwrap(),
             )
             .await
             .unwrap();
-        assert_eq!(response.status(), StatusCode::NOT_IMPLEMENTED);
+
+        assert_eq!(response.status(), StatusCode::OK);
+        assert_eq!(response.headers()[header::CONTENT_TYPE], "application/json");
+
+        let body = to_bytes(response.into_body(), usize::MAX).await.unwrap();
+
+        let actual: Value = serde_json::from_slice(&body).unwrap();
+
+        let expected = json!({
+            "width": {
+                "min": poopgen::limits::MIN_WIDTH,
+                "max": poopgen::limits::MAX_WIDTH,
+                "default": poopgen::defaults::WIDTH
+            },
+            "height": {
+                "min": poopgen::limits::MIN_HEIGHT,
+                "max": poopgen::limits::MAX_HEIGHT,
+                "default": poopgen::defaults::HEIGHT
+            },
+            "layers": {
+                "min": poopgen::limits::MIN_LAYERS,
+                "max": poopgen::limits::MAX_LAYERS,
+                "default": poopgen::defaults::LAYERS
+            },
+            "layer_lines": {
+                "default": poopgen::defaults::LAYER_LINES
+            },
+            "tilt": {
+                "min": poopgen::limits::MIN_TILT,
+                "max": poopgen::limits::MAX_TILT,
+                "default": poopgen::defaults::TILT
+            },
+            "hue": {
+                "min": poopgen::limits::MIN_HUE,
+                "max": poopgen::limits::MAX_HUE,
+                "default": poopgen::defaults::HUE
+            },
+            "saturation": {
+                "min": poopgen::limits::MIN_SATURATION,
+                "max": poopgen::limits::MAX_SATURATION,
+                "default": poopgen::defaults::SATURATION
+            },
+            "lightness": {
+                "min": poopgen::limits::MIN_LIGHTNESS,
+                "max": poopgen::limits::MAX_LIGHTNESS,
+                "default": poopgen::defaults::LIGHTNESS
+            },
+            "eye_shape": {
+                "values": EyeShape::ALL,
+                "default": poopgen::defaults::EYE_SHAPE
+            },
+            "eye_width": {
+                "min": poopgen::limits::MIN_EYE_WIDTH,
+                "max": poopgen::limits::MAX_EYE_WIDTH,
+                "default": poopgen::defaults::EYE_WIDTH
+            },
+            "eye_height": {
+                "min": poopgen::limits::MIN_EYE_HEIGHT,
+                "max": poopgen::limits::MAX_EYE_HEIGHT,
+                "default": poopgen::defaults::EYE_HEIGHT
+            },
+            "eye_spacing": {
+                "min": poopgen::limits::MIN_EYE_SPACING,
+                "max": poopgen::limits::MAX_EYE_SPACING,
+                "default": poopgen::defaults::EYE_SPACING
+            },
+            "pupil_size": {
+                "min": poopgen::limits::MIN_PUPIL_SIZE,
+                "max": poopgen::limits::MAX_PUPIL_SIZE,
+                "default": poopgen::defaults::PUPIL_SIZE
+            },
+            "mouth_shape": {
+                "values": MouthShape::ALL,
+                "default": poopgen::defaults::MOUTH_SHAPE
+            },
+            "mouth_width": {
+                "min": poopgen::limits::MIN_MOUTH_WIDTH,
+                "max": poopgen::limits::MAX_MOUTH_WIDTH,
+                "default": poopgen::defaults::MOUTH_WIDTH
+            },
+            "mouth_height": {
+                "min": poopgen::limits::MIN_MOUTH_HEIGHT,
+                "max": poopgen::limits::MAX_MOUTH_HEIGHT,
+                "default": poopgen::defaults::MOUTH_HEIGHT
+            },
+            "accessories": {
+                "values": Accessory::ALL,
+                "default": poopgen::defaults::ACCESSORIES
+            },
+            "background": {
+                "default": null,
+                "format": "RRGGBB"
+            }
+        });
+
+        assert_eq!(actual, expected);
     }
 }
