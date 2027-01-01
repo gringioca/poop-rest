@@ -56,7 +56,7 @@ impl Default for Poop {
 }
 
 impl Poop {
-    // TODO: Remove once this is used in an endpoint (/api/poop planned first)
+    // TODO: Remove once this is used in an endpoint (/api/poop.svg planned first)
     #[allow(dead_code)]
     fn to_poopgen(&self) -> poopgen::Poop {
         let poop = poopgen::Poop::new()

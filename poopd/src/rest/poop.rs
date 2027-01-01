@@ -1,12 +1,15 @@
 use super::not_implemented_response;
+use super::poop_query::PoopQuery;
 use crate::poop::Poop;
 use axum::Json;
+use axum::extract::Query;
 use axum::response::Response;
 use utoipa_axum::{router::OpenApiRouter, routes};
 
 #[utoipa::path(
     get,
     path = "/api/poop",
+    params(PoopQuery),
     responses(
         (
             status = 200,
@@ -15,8 +18,8 @@ use utoipa_axum::{router::OpenApiRouter, routes};
         )
     )
 )]
-async fn poop() -> Json<Poop> {
-    Json(Poop::default())
+async fn poop(Query(query): Query<PoopQuery>) -> Json<Poop> {
+    Json(query.apply_to(Poop::default()))
 }
 
 #[utoipa::path(

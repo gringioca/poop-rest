@@ -8,6 +8,7 @@ mod attributes;
 mod daily;
 mod openapi;
 mod poop;
+mod poop_query;
 mod random;
 mod seed;
 
