@@ -42,8 +42,10 @@ pub(crate) struct Attributes {
 
 /// Eye expression. Happy and closed eyes have no pupils.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+#[cfg_attr(test, derive(strum::VariantArray))]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[cfg_attr(feature = "serde", serde(rename_all = "snake_case"))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub enum EyeShape {
     #[default]
     Normal,
@@ -55,10 +57,24 @@ pub enum EyeShape {
     Crossed,
 }
 
+impl EyeShape {
+    pub const ALL: &'static [Self] = &[
+        EyeShape::Normal,
+        EyeShape::Happy,
+        EyeShape::Sleepy,
+        EyeShape::Angry,
+        EyeShape::Surprised,
+        EyeShape::Closed,
+        EyeShape::Crossed,
+    ];
+}
+
 /// Mouth expression. Height scales the contours, including those of the line expressions.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+#[cfg_attr(test, derive(strum::VariantArray))]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[cfg_attr(feature = "serde", serde(rename_all = "snake_case"))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub enum MouthShape {
     #[default]
     Smile,
@@ -70,11 +86,25 @@ pub enum MouthShape {
     TongueOut,
 }
 
+impl MouthShape {
+    pub const ALL: &'static [Self] = &[
+        MouthShape::Smile,
+        MouthShape::Grin,
+        MouthShape::Neutral,
+        MouthShape::Frown,
+        MouthShape::Surprised,
+        MouthShape::Smirk,
+        MouthShape::TongueOut,
+    ];
+}
+
 /// Wearable decorations. Repeated items render once. The conflicts are glasses
 /// and sunglasses, the four kinds of headwear, and the bow tie and clock necklace.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[cfg_attr(test, derive(strum::VariantArray))]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[cfg_attr(feature = "serde", serde(rename_all = "snake_case"))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub enum Accessory {
     Glasses,
     Sunglasses,
@@ -85,6 +115,20 @@ pub enum Accessory {
     Halo,
     Horns,
     ClockNecklace,
+}
+
+impl Accessory {
+    pub const ALL: &'static [Self] = &[
+        Accessory::Glasses,
+        Accessory::Sunglasses,
+        Accessory::TopHat,
+        Accessory::Crown,
+        Accessory::BowTie,
+        Accessory::Mustache,
+        Accessory::Halo,
+        Accessory::Horns,
+        Accessory::ClockNecklace,
+    ];
 }
 
 impl Default for Attributes {
@@ -108,5 +152,26 @@ impl Default for Attributes {
             mouth_height: defaults::MOUTH_HEIGHT,
             accessories: defaults::ACCESSORIES,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use strum::VariantArray;
+
+    #[test]
+    fn eye_shape_all_contains_every_variant() {
+        assert_eq!(EyeShape::ALL, EyeShape::VARIANTS);
+    }
+
+    #[test]
+    fn mouth_shape_all_contains_every_variant() {
+        assert_eq!(MouthShape::ALL, MouthShape::VARIANTS);
+    }
+
+    #[test]
+    fn accessory_all_contains_every_variant() {
+        assert_eq!(Accessory::ALL, Accessory::VARIANTS);
     }
 }
