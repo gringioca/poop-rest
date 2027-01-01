@@ -3,6 +3,7 @@ use std::net::SocketAddr;
 use tokio::net::TcpListener;
 
 mod config;
+pub(crate) mod poop;
 mod rest;
 mod shutdown;
 
