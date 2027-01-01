@@ -8,11 +8,13 @@ use utoipa_axum::{router::OpenApiRouter, routes};
 #[utoipa::path(
     get,
     path = "/api/attributes",
-    responses(    (
-        status = 200,
-        description = "Supported poop attributes, including allowed values and defaults",
-        body = AttributesResponse
-    ))
+    responses(
+        (
+            status = 200,
+            description = "Supported poop attributes, including allowed values and defaults",
+            body = AttributesResponse
+        )
+    )
 )]
 async fn attributes() -> Json<AttributesResponse> {
     Json(AttributesResponse::default())
