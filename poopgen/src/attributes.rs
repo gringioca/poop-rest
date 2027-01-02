@@ -1,4 +1,5 @@
 use crate::defaults;
+use strum::{Display, EnumString, VariantArray};
 
 /// Visual characteristics of the poop.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -41,8 +42,8 @@ pub(crate) struct Attributes {
 }
 
 /// Eye expression. Happy and closed eyes have no pupils.
-#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
-#[cfg_attr(test, derive(strum::VariantArray))]
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Display, EnumString, VariantArray)]
+#[strum(serialize_all = "snake_case")]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[cfg_attr(feature = "serde", serde(rename_all = "snake_case"))]
 #[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
@@ -70,8 +71,8 @@ impl EyeShape {
 }
 
 /// Mouth expression. Height scales the contours, including those of the line expressions.
-#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
-#[cfg_attr(test, derive(strum::VariantArray))]
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Display, EnumString, VariantArray)]
+#[strum(serialize_all = "snake_case")]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[cfg_attr(feature = "serde", serde(rename_all = "snake_case"))]
 #[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
@@ -100,8 +101,8 @@ impl MouthShape {
 
 /// Wearable decorations. Repeated items render once. The conflicts are glasses
 /// and sunglasses, the four kinds of headwear, and the bow tie and clock necklace.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-#[cfg_attr(test, derive(strum::VariantArray))]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Display, EnumString, VariantArray)]
+#[strum(serialize_all = "snake_case")]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[cfg_attr(feature = "serde", serde(rename_all = "snake_case"))]
 #[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
@@ -158,7 +159,6 @@ impl Default for Attributes {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use strum::VariantArray;
 
     #[test]
     fn eye_shape_all_contains_every_variant() {
