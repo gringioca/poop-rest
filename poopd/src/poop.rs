@@ -1,5 +1,6 @@
 use poopgen::{Accessory, EyeShape, MouthShape, Rgb};
 use serde::Serialize;
+use std::fmt::{Display, Write};
 use utoipa::ToSchema;
 
 #[derive(Serialize, ToSchema)]
@@ -55,7 +56,73 @@ impl Default for Poop {
     }
 }
 
+fn append_non_default_param<T: Display + PartialEq>(
+    url: &mut String,
+    name: &str,
+    value: T,
+    default: T,
+) {
+    if value != default {
+        append_param(url, name, value)
+    }
+}
+
+fn append_param(url: &mut String, name: &str, value: impl Display) {
+    let separator = if url.contains('?') { '&' } else { '?' };
+
+    write!(url, "{separator}{name}={value}").unwrap();
+}
+
+fn append_param_list(url: &mut String, name: &str, value: &[impl Display]) {
+    if let Some((first, rest)) = value.split_first() {
+        append_param(url, name, first);
+
+        for val in rest {
+            write!(url, ",{val}").unwrap();
+        }
+    }
+}
+
 impl Poop {
+    //TODO: Remove once to_url is used.
+    #[allow(dead_code)]
+    fn to_url(&self, extension: &str, base: Poop) -> String {
+        let mut url = format!("https://poop.rest/api/poop{extension}");
+
+        append_non_default_param(&mut url, "width", self.width, base.width);
+        append_non_default_param(&mut url, "height", self.height, base.height);
+        append_non_default_param(&mut url, "layers", self.layers, base.layers);
+        append_non_default_param(&mut url, "layer_lines", self.layer_lines, base.layer_lines);
+        append_non_default_param(&mut url, "tilt", self.tilt, base.tilt);
+        append_non_default_param(&mut url, "hue", self.hue, base.hue);
+        append_non_default_param(&mut url, "saturation", self.saturation, base.saturation);
+        append_non_default_param(&mut url, "lightness", self.lightness, base.lightness);
+        append_non_default_param(&mut url, "eye_shape", self.eye_shape, base.eye_shape);
+        append_non_default_param(&mut url, "eye_width", self.eye_width, base.eye_width);
+        append_non_default_param(&mut url, "eye_height", self.eye_height, base.eye_height);
+        append_non_default_param(&mut url, "eye_spacing", self.eye_spacing, base.eye_spacing);
+        append_non_default_param(&mut url, "pupil_size", self.pupil_size, base.pupil_size);
+        append_non_default_param(&mut url, "mouth_shape", self.mouth_shape, base.mouth_shape);
+        append_non_default_param(&mut url, "mouth_width", self.mouth_width, base.mouth_width);
+        append_non_default_param(
+            &mut url,
+            "mouth_height",
+            self.mouth_height,
+            base.mouth_height,
+        );
+        if self.accessories != base.accessories {
+            append_param_list(&mut url, "accessories", &self.accessories);
+        }
+
+        if self.background != base.background {
+            if let Some(background) = self.background {
+                append_param(&mut url, "background", background);
+            }
+        }
+
+        url
+    }
+
     // TODO: Remove once this is used in an endpoint (/api/poop.svg planned first)
     #[allow(dead_code)]
     fn to_poopgen(&self) -> poopgen::Poop {
