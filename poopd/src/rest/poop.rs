@@ -3,6 +3,7 @@ use super::poop_query::PoopQuery;
 use crate::poop::Poop;
 use axum::Json;
 use axum::extract::Query;
+use axum::http::StatusCode;
 use axum::response::Response;
 use serde::{Serialize};
 use utoipa::ToSchema;
@@ -17,10 +18,10 @@ pub(crate) struct PoopResponse {
 }
 
 impl PoopResponse {
-    pub(crate) fn new(poop: Poop, base: &Poop) -> Self {
+    pub(crate) fn new(poop: Poop, base: Poop) -> Self {
         Self {
-            svg_url: poop.to_url(".svg", base),
-            png_url: poop.to_url(".png", base),
+            svg_url: poop.to_url(".svg", &base),
+            png_url: poop.to_url(".png", &base),
             poop,
         }
     }
@@ -38,11 +39,14 @@ impl PoopResponse {
         )
     )
 )]
-async fn poop(Query(query): Query<PoopQuery>) -> Json<PoopResponse> {
+async fn poop(Query(query): Query<PoopQuery>) -> Result<Json<PoopResponse>, (StatusCode, String)>  {
+    query.validate()
+        .map_err(|err| (StatusCode::BAD_REQUEST, err))?;
+
     let base = Poop::default();
     let poop = query.apply_to(&base);
 
-    Json(PoopResponse::new(poop, &base))
+    Ok(Json(PoopResponse::new(poop, base)))
 }
 
 #[utoipa::path(

@@ -1,7 +1,8 @@
 use crate::poop::Poop;
-use poopgen::{Accessory, EyeShape, MouthShape, Rgb};
+use poopgen::{Accessory, EyeShape, limits, MouthShape, Rgb};
 use serde::{Deserialize, Deserializer, de};
 use utoipa::IntoParams;
+use std::fmt::Display;
 
 #[derive(Debug, Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]
@@ -56,6 +57,24 @@ impl PoopQuery {
             background: self.background.unwrap_or(poop.background),
         }
     }
+
+    pub(super) fn validate(&self) -> Result<(), String> {
+        validate_range("width", self.width, limits::MIN_WIDTH, limits::MAX_WIDTH)?;
+        validate_range("height", self.height, limits::MIN_HEIGHT, limits::MAX_HEIGHT)?;
+        validate_range("layers", self.layers, limits::MIN_LAYERS, limits::MAX_LAYERS)?;
+        validate_range("tilt", self.tilt, limits::MIN_TILT, limits::MAX_TILT)?;
+        validate_range("hue", self.hue, limits::MIN_HUE, limits::MAX_HUE)?;
+        validate_range("saturation", self.saturation, limits::MIN_SATURATION, limits::MAX_SATURATION)?;
+        validate_range("lightness", self.lightness, limits::MIN_LIGHTNESS, limits::MAX_LIGHTNESS)?;
+        validate_range("eye_width", self.eye_width, limits::MIN_EYE_WIDTH, limits::MAX_EYE_WIDTH)?;
+        validate_range("eye_height", self.eye_height, limits::MIN_EYE_HEIGHT, limits::MAX_EYE_HEIGHT)?;
+        validate_range("eye_spacing", self.eye_spacing, limits::MIN_EYE_SPACING, limits::MAX_EYE_SPACING)?;
+        validate_range("pupil_size", self.pupil_size, limits::MIN_PUPIL_SIZE, limits::MAX_PUPIL_SIZE)?;
+        validate_range("mouth_width", self.mouth_width, limits::MIN_MOUTH_WIDTH, limits::MAX_MOUTH_WIDTH)?;
+        validate_range("mouth_height", self.mouth_height, limits::MIN_MOUTH_HEIGHT, limits::MAX_MOUTH_HEIGHT)?;
+
+        Ok(())
+    }
 }
 
 fn deserialize_accessories<'de, D>(deserializer: D) -> Result<Option<Vec<Accessory>>, D::Error>
@@ -90,4 +109,21 @@ where
         .parse::<Rgb>()
         .map(|rgb| Some(Some(rgb)))
         .map_err(de::Error::custom)
+}
+
+fn validate_range<T: Ord + Display>(
+    name: &str,
+    value: Option<T>,
+    min: T,
+    max: T,
+) -> Result<(), String> {
+    if let Some(value) = value {
+        if value < min || value > max {
+            return Err(format!(
+                "{name} must be between {min} and {max}, got {value}"
+            ));
+        }
+    }
+
+    Ok(())
 }

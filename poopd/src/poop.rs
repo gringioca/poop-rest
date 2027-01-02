@@ -3,7 +3,7 @@ use serde::Serialize;
 use std::fmt::{Display, Write};
 use utoipa::ToSchema;
 
-const DEFAULT_POOP_URL: &str = "https://poop.rest/api/poop";
+const BASE_URL: &str = "https://poop.rest/api/poop";
 
 #[derive(Debug, Serialize, ToSchema)]
 pub(crate) struct Poop {
@@ -89,7 +89,7 @@ fn append_param_list(url: &mut String, name: &str, values: &[impl Display]) {
 
 impl Poop {
     pub(crate) fn to_url(&self, extension: &str, base: &Poop) -> String {
-        let mut url = format!("https://poop.rest/api/poop{extension}");
+        let mut url = format!("{BASE_URL}{extension}");
 
         append_non_default_param(&mut url, "width", self.width, base.width);
         append_non_default_param(&mut url, "height", self.height, base.height);
@@ -158,8 +158,6 @@ impl Poop {
 mod tests {
     use super::*;
     use rstest::rstest;
-
-    const BASE_URL: &str = "https://poop.rest/api/poop";
 
     #[rstest]
     #[case::width(
