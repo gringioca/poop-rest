@@ -46,89 +46,90 @@ struct AttributesResponse {
 
 impl Default for AttributesResponse {
     fn default() -> Self {
+        let poop = Poop::default();
         Self {
             width: NumericAttribute {
                 min: poopgen::limits::MIN_WIDTH,
                 max: poopgen::limits::MAX_WIDTH,
-                default: Poop::default().width,
+                default: poop.width,
             },
             height: NumericAttribute {
                 min: poopgen::limits::MIN_HEIGHT,
                 max: poopgen::limits::MAX_HEIGHT,
-                default: Poop::default().height,
+                default: poop.height,
             },
             layers: NumericAttribute {
                 min: poopgen::limits::MIN_LAYERS,
                 max: poopgen::limits::MAX_LAYERS,
-                default: Poop::default().layers,
+                default: poop.layers,
             },
             layer_lines: BooleanAttribute {
-                default: Poop::default().layer_lines,
+                default: poop.layer_lines,
             },
             tilt: NumericAttribute {
                 min: poopgen::limits::MIN_TILT,
                 max: poopgen::limits::MAX_TILT,
-                default: Poop::default().tilt,
+                default: poop.tilt,
             },
             hue: NumericAttribute {
                 min: poopgen::limits::MIN_HUE,
                 max: poopgen::limits::MAX_HUE,
-                default: Poop::default().hue,
+                default: poop.hue,
             },
             saturation: NumericAttribute {
                 min: poopgen::limits::MIN_SATURATION,
                 max: poopgen::limits::MAX_SATURATION,
-                default: Poop::default().saturation,
+                default: poop.saturation,
             },
             lightness: NumericAttribute {
                 min: poopgen::limits::MIN_LIGHTNESS,
                 max: poopgen::limits::MAX_LIGHTNESS,
-                default: Poop::default().lightness,
+                default: poop.lightness,
             },
             eye_shape: EnumAttribute {
                 values: EyeShape::ALL,
-                default: Poop::default().eye_shape,
+                default: poop.eye_shape,
             },
             eye_width: NumericAttribute {
                 min: poopgen::limits::MIN_EYE_WIDTH,
                 max: poopgen::limits::MAX_EYE_WIDTH,
-                default: Poop::default().eye_width,
+                default: poop.eye_width,
             },
             eye_height: NumericAttribute {
                 min: poopgen::limits::MIN_EYE_HEIGHT,
                 max: poopgen::limits::MAX_EYE_HEIGHT,
-                default: Poop::default().eye_height,
+                default: poop.eye_height,
             },
             eye_spacing: NumericAttribute {
                 min: poopgen::limits::MIN_EYE_SPACING,
                 max: poopgen::limits::MAX_EYE_SPACING,
-                default: Poop::default().eye_spacing,
+                default: poop.eye_spacing,
             },
             pupil_size: NumericAttribute {
                 min: poopgen::limits::MIN_PUPIL_SIZE,
                 max: poopgen::limits::MAX_PUPIL_SIZE,
-                default: Poop::default().pupil_size,
+                default: poop.pupil_size,
             },
             mouth_shape: EnumAttribute {
                 values: MouthShape::ALL,
-                default: Poop::default().mouth_shape,
+                default: poop.mouth_shape,
             },
             mouth_width: NumericAttribute {
                 min: poopgen::limits::MIN_MOUTH_WIDTH,
                 max: poopgen::limits::MAX_MOUTH_WIDTH,
-                default: Poop::default().mouth_width,
+                default: poop.mouth_width,
             },
             mouth_height: NumericAttribute {
                 min: poopgen::limits::MIN_MOUTH_HEIGHT,
                 max: poopgen::limits::MAX_MOUTH_HEIGHT,
-                default: Poop::default().mouth_height,
+                default: poop.mouth_height,
             },
             accessories: EnumListAttribute {
                 values: Accessory::ALL,
-                default: Poop::default().accessories,
+                default: poop.accessories,
             },
             background: ColorAttribute {
-                default: Poop::default().background,
+                default: poop.background,
                 format: "RRGGBB",
             },
         }
@@ -202,89 +203,90 @@ mod tests {
 
         let actual: Value = serde_json::from_slice(&body).unwrap();
 
+        let default_poop = Poop::default();
         let expected = json!({
             "width": {
                 "min": poopgen::limits::MIN_WIDTH,
                 "max": poopgen::limits::MAX_WIDTH,
-                "default": Poop::default().width
+                "default": default_poop.width
             },
             "height": {
                 "min": poopgen::limits::MIN_HEIGHT,
                 "max": poopgen::limits::MAX_HEIGHT,
-                "default": Poop::default().height
+                "default": default_poop.height
             },
             "layers": {
                 "min": poopgen::limits::MIN_LAYERS,
                 "max": poopgen::limits::MAX_LAYERS,
-                "default": Poop::default().layers
+                "default": default_poop.layers
             },
             "layer_lines": {
-                "default": Poop::default().layer_lines
+                "default": default_poop.layer_lines
             },
             "tilt": {
                 "min": poopgen::limits::MIN_TILT,
                 "max": poopgen::limits::MAX_TILT,
-                "default": Poop::default().tilt
+                "default": default_poop.tilt
             },
             "hue": {
                 "min": poopgen::limits::MIN_HUE,
                 "max": poopgen::limits::MAX_HUE,
-                "default": Poop::default().hue
+                "default": default_poop.hue
             },
             "saturation": {
                 "min": poopgen::limits::MIN_SATURATION,
                 "max": poopgen::limits::MAX_SATURATION,
-                "default": Poop::default().saturation
+                "default": default_poop.saturation
             },
             "lightness": {
                 "min": poopgen::limits::MIN_LIGHTNESS,
                 "max": poopgen::limits::MAX_LIGHTNESS,
-                "default": Poop::default().lightness
+                "default": default_poop.lightness
             },
             "eye_shape": {
                 "values": EyeShape::ALL,
-                "default": Poop::default().eye_shape
+                "default": default_poop.eye_shape
             },
             "eye_width": {
                 "min": poopgen::limits::MIN_EYE_WIDTH,
                 "max": poopgen::limits::MAX_EYE_WIDTH,
-                "default": Poop::default().eye_width,
+                "default": default_poop.eye_width,
             },
             "eye_height": {
                 "min": poopgen::limits::MIN_EYE_HEIGHT,
                 "max": poopgen::limits::MAX_EYE_HEIGHT,
-                "default": Poop::default().eye_height
+                "default": default_poop.eye_height
             },
             "eye_spacing": {
                 "min": poopgen::limits::MIN_EYE_SPACING,
                 "max": poopgen::limits::MAX_EYE_SPACING,
-                "default": Poop::default().eye_spacing,
+                "default": default_poop.eye_spacing,
             },
             "pupil_size": {
                 "min": poopgen::limits::MIN_PUPIL_SIZE,
                 "max": poopgen::limits::MAX_PUPIL_SIZE,
-                "default": Poop::default().pupil_size,
+                "default": default_poop.pupil_size,
             },
             "mouth_shape": {
                 "values": MouthShape::ALL,
-                "default": Poop::default().mouth_shape,
+                "default": default_poop.mouth_shape,
             },
             "mouth_width": {
                 "min": poopgen::limits::MIN_MOUTH_WIDTH,
                 "max": poopgen::limits::MAX_MOUTH_WIDTH,
-                "default": Poop::default().mouth_width,
+                "default": default_poop.mouth_width,
             },
             "mouth_height": {
                 "min": poopgen::limits::MIN_MOUTH_HEIGHT,
                 "max": poopgen::limits::MAX_MOUTH_HEIGHT,
-                "default": Poop::default().mouth_height,
+                "default": default_poop.mouth_height,
             },
             "accessories": {
                 "values": Accessory::ALL,
-                "default": Poop::default().accessories,
+                "default": default_poop.accessories,
             },
             "background": {
-                "default": Poop::default().background,
+                "default": default_poop.background,
                 "format": "RRGGBB"
             }
         });
