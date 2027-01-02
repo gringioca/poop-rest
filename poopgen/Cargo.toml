@@ -15,6 +15,7 @@ utoipa = ["dep:utoipa", "serde"]
 
 [dependencies]
 serde = { workspace = true, optional = true, features = ["derive"] }
+strum = { workspace = true, features = ["derive"] }
 utoipa = { workspace = true, optional = true }
 
 [dev-dependencies]
@@ -24,5 +25,4 @@ roxmltree.workspace = true
 rstest = { workspace = true, default-features = false }
 rstest_reuse.workspace = true
 serde_json.workspace = true
-strum = { workspace = true, features = ["derive"] }
 usvg = { workspace = true, default-features = false }
