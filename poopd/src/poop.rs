@@ -153,3 +153,379 @@ impl Poop {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use rstest::rstest;
+
+    const BASE_URL: &str = "https://poop.rest/api/poop";
+
+    #[rstest]
+    #[case::width(
+        Poop { width: 120, ..Poop::default() },
+        "?width=120"
+    )]
+    #[case::height(
+        Poop { height: 80, ..Poop::default() },
+        "?height=80"
+    )]
+    #[case::layers(
+        Poop { layers: 4, ..Poop::default() },
+        "?layers=4"
+    )]
+    #[case::layer_lines(
+        Poop { layer_lines: true, ..Poop::default() },
+        "?layer_lines=true"
+    )]
+    #[case::tilt(
+        Poop { tilt: -15, ..Poop::default() },
+        "?tilt=-15"
+    )]
+    #[case::hue(
+        Poop { hue: 240, ..Poop::default() },
+        "?hue=240"
+    )]
+    #[case::saturation(
+        Poop { saturation: 80, ..Poop::default() },
+        "?saturation=80"
+    )]
+    #[case::lightness(
+        Poop { lightness: 60, ..Poop::default() },
+        "?lightness=60"
+    )]
+    #[case::eye_shape(
+        Poop { eye_shape: EyeShape::Happy, ..Poop::default() },
+        "?eye_shape=happy"
+    )]
+    #[case::eye_width(
+        Poop { eye_width: 120, ..Poop::default() },
+        "?eye_width=120"
+    )]
+    #[case::eye_height(
+        Poop { eye_height: 80, ..Poop::default() },
+        "?eye_height=80"
+    )]
+    #[case::eye_spacing(
+        Poop { eye_spacing: 120, ..Poop::default() },
+        "?eye_spacing=120"
+    )]
+    #[case::pupil_size(
+        Poop { pupil_size: 80, ..Poop::default() },
+        "?pupil_size=80"
+    )]
+    #[case::mouth_shape(
+        Poop { mouth_shape: MouthShape::TongueOut, ..Poop::default() },
+        "?mouth_shape=tongue_out"
+    )]
+    #[case::mouth_width(
+        Poop { mouth_width: 120, ..Poop::default() },
+        "?mouth_width=120"
+    )]
+    #[case::mouth_height(
+        Poop { mouth_height: 80, ..Poop::default() },
+        "?mouth_height=80"
+    )]
+    #[case::single_accessory(
+        Poop {
+            accessories: vec![Accessory::Glasses],
+            ..Poop::default()
+            },
+        "?accessories=glasses"
+    )]
+    #[case::multiple_accessories(
+        Poop {
+            accessories: vec![
+                Accessory::Glasses,
+                Accessory::TopHat,
+                Accessory::BowTie,
+            ],
+            ..Poop::default()
+            },
+        "?accessories=glasses,top_hat,bow_tie"
+    )]
+    #[case::background(
+        Poop {
+            background: Some(Rgb { r: 255, g: 128, b: 0 }),
+            ..Poop::default()
+            },
+        "?background=FF8000"
+    )]
+    #[case::background_leading_zeros(
+        Poop {
+            background: Some(Rgb { r: 1, g: 2, b: 3 }),
+            ..Poop::default()
+            },
+        "?background=010203"
+    )]
+    fn to_url_single_attribute(#[case] poop: Poop, #[case] expected_query: &str) {
+        assert_eq!(
+            poop.to_url("", &Poop::default()),
+            format!("{BASE_URL}{expected_query}")
+        );
+    }
+
+    #[rstest]
+    #[case::json("")]
+    #[case::svg(".svg")]
+    #[case::png(".png")]
+    fn to_url_default_poop(#[case] extension: &str) {
+        assert_eq!(
+            Poop::default().to_url(extension, &Poop::default()),
+            format!("{BASE_URL}{extension}")
+        );
+    }
+
+    #[rstest]
+    #[case::json("")]
+    #[case::svg(".svg")]
+    #[case::png(".png")]
+    fn to_url_with_extension_and_query(#[case] extension: &str) {
+        let poop = Poop {
+            width: 120,
+            ..Poop::default()
+        };
+
+        assert_eq!(
+            poop.to_url(extension, &Poop::default()),
+            format!("{BASE_URL}{extension}?width=120")
+        );
+    }
+
+    #[test]
+    fn to_url_multiple_attributes() {
+        let poop = Poop {
+            width: 120,
+            height: 80,
+            tilt: -15,
+            eye_shape: EyeShape::Happy,
+            accessories: vec![Accessory::Glasses, Accessory::TopHat],
+            background: Some(Rgb { r: 0, g: 0, b: 255 }),
+            ..Poop::default()
+        };
+
+        assert_eq!(
+            poop.to_url(".svg", &Poop::default()),
+            concat!(
+                "https://poop.rest/api/poop.svg",
+                "?width=120",
+                "&height=80",
+                "&tilt=-15",
+                "&eye_shape=happy",
+                "&accessories=glasses,top_hat",
+                "&background=0000FF",
+            )
+        );
+    }
+
+    #[test]
+    fn to_url_all_attributes() {
+        let poop = Poop {
+            width: 120,
+            height: 80,
+            layers: 4,
+            layer_lines: true,
+            tilt: -15,
+            hue: 240,
+            saturation: 80,
+            lightness: 60,
+            eye_shape: EyeShape::Happy,
+            eye_width: 120,
+            eye_height: 80,
+            eye_spacing: 120,
+            pupil_size: 80,
+            mouth_shape: MouthShape::TongueOut,
+            mouth_width: 120,
+            mouth_height: 80,
+            accessories: vec![Accessory::Glasses, Accessory::TopHat],
+            background: Some(Rgb {
+                r: 255,
+                g: 128,
+                b: 0,
+            }),
+        };
+
+        assert_eq!(
+            poop.to_url(".svg", &Poop::default()),
+            concat!(
+                "https://poop.rest/api/poop.svg",
+                "?width=120",
+                "&height=80",
+                "&layers=4",
+                "&layer_lines=true",
+                "&tilt=-15",
+                "&hue=240",
+                "&saturation=80",
+                "&lightness=60",
+                "&eye_shape=happy",
+                "&eye_width=120",
+                "&eye_height=80",
+                "&eye_spacing=120",
+                "&pupil_size=80",
+                "&mouth_shape=tongue_out",
+                "&mouth_width=120",
+                "&mouth_height=80",
+                "&accessories=glasses,top_hat",
+                "&background=FF8000",
+            )
+        );
+    }
+
+    #[test]
+    fn to_url_identical_to_base() {
+        let poop = Poop {
+            width: 120,
+            height: 80,
+            layer_lines: true,
+            eye_shape: EyeShape::Happy,
+            accessories: vec![Accessory::Glasses],
+            background: Some(Rgb { r: 255, g: 0, b: 0 }),
+            ..Poop::default()
+        };
+
+        assert_eq!(poop.to_url("", &poop), BASE_URL);
+    }
+
+    #[test]
+    fn to_url_different_from_base() {
+        let poop = Poop {
+            width: 120,
+            height: 80,
+            ..Poop::default()
+        };
+
+        let base = Poop {
+            width: 120,
+            ..Poop::default()
+        };
+
+        assert_eq!(poop.to_url("", &base), format!("{BASE_URL}?height=80"));
+    }
+
+    #[test]
+    fn to_url_reset_to_defaults() {
+        let base = Poop {
+            width: 120,
+            layer_lines: true,
+            eye_shape: EyeShape::Happy,
+            ..Poop::default()
+        };
+
+        assert_eq!(
+            Poop::default().to_url("", &base),
+            format!("{BASE_URL}?width=100&layer_lines=false&eye_shape=normal")
+        );
+    }
+
+    #[test]
+    fn to_url_replace_accessories() {
+        let base = Poop {
+            accessories: vec![Accessory::Glasses],
+            ..Poop::default()
+        };
+
+        let poop = Poop {
+            accessories: vec![Accessory::TopHat, Accessory::BowTie],
+            ..Poop::default()
+        };
+
+        assert_eq!(
+            poop.to_url("", &base),
+            format!("{BASE_URL}?accessories=top_hat,bow_tie")
+        );
+    }
+
+    #[test]
+    fn to_url_reorder_accessories() {
+        let base = Poop {
+            accessories: vec![Accessory::Glasses, Accessory::TopHat],
+            ..Poop::default()
+        };
+
+        let poop = Poop {
+            accessories: vec![Accessory::TopHat, Accessory::Glasses],
+            ..Poop::default()
+        };
+
+        assert_eq!(
+            poop.to_url("", &base),
+            format!("{BASE_URL}?accessories=top_hat,glasses")
+        );
+    }
+
+    #[test]
+    fn to_url_remove_accessories() {
+        let base = Poop {
+            accessories: vec![Accessory::Glasses],
+            ..Poop::default()
+        };
+
+        assert_eq!(
+            Poop::default().to_url("", &base),
+            format!("{BASE_URL}?accessories=")
+        );
+    }
+
+    #[test]
+    fn to_url_replace_background() {
+        let base = Poop {
+            background: Some(Rgb { r: 255, g: 0, b: 0 }),
+            ..Poop::default()
+        };
+
+        let poop = Poop {
+            background: Some(Rgb { r: 0, g: 255, b: 0 }),
+            ..Poop::default()
+        };
+
+        assert_eq!(
+            poop.to_url("", &base),
+            format!("{BASE_URL}?background=00FF00")
+        );
+    }
+
+    #[test]
+    fn to_url_remove_background() {
+        let base = Poop {
+            background: Some(Rgb { r: 255, g: 0, b: 0 }),
+            ..Poop::default()
+        };
+
+        assert_eq!(
+            Poop::default().to_url("", &base),
+            format!("{BASE_URL}?background=none")
+        );
+    }
+
+    #[test]
+    fn to_url_remove_accessories_and_background() {
+        let base = Poop {
+            accessories: vec![Accessory::Glasses],
+            background: Some(Rgb { r: 255, g: 0, b: 0 }),
+            ..Poop::default()
+        };
+
+        assert_eq!(
+            Poop::default().to_url("", &base),
+            format!("{BASE_URL}?accessories=&background=none")
+        );
+    }
+
+    #[test]
+    fn to_url_remove_accessories_and_replace_background() {
+        let base = Poop {
+            accessories: vec![Accessory::Glasses],
+            ..Poop::default()
+        };
+
+        let poop = Poop {
+            background: Some(Rgb { r: 255, g: 0, b: 0 }),
+            ..Poop::default()
+        };
+
+        assert_eq!(
+            poop.to_url("", &base),
+            format!("{BASE_URL}?accessories=&background=FF0000")
+        );
+    }
+}
