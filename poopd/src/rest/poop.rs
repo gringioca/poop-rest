@@ -19,7 +19,7 @@ use utoipa_axum::{router::OpenApiRouter, routes};
     )
 )]
 async fn poop(Query(query): Query<PoopQuery>) -> Json<Poop> {
-    Json(query.apply_to(Poop::default()))
+    Json(query.apply_to(&Poop::default()))
 }
 
 #[utoipa::path(

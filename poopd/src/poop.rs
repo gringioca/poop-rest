@@ -73,20 +73,22 @@ fn append_param(url: &mut String, name: &str, value: impl Display) {
     write!(url, "{separator}{name}={value}").unwrap();
 }
 
-fn append_param_list(url: &mut String, name: &str, value: &[impl Display]) {
-    if let Some((first, rest)) = value.split_first() {
+fn append_param_list(url: &mut String, name: &str, values: &[impl Display]) {
+    if let Some((first, rest)) = values.split_first() {
         append_param(url, name, first);
 
         for val in rest {
             write!(url, ",{val}").unwrap();
         }
+    } else {
+        append_param(url, name, "");
     }
 }
 
 impl Poop {
     //TODO: Remove once to_url is used.
     #[allow(dead_code)]
-    fn to_url(&self, extension: &str, base: Poop) -> String {
+    fn to_url(&self, extension: &str, base: &Poop) -> String {
         let mut url = format!("https://poop.rest/api/poop{extension}");
 
         append_non_default_param(&mut url, "width", self.width, base.width);
@@ -115,8 +117,9 @@ impl Poop {
         }
 
         if self.background != base.background {
-            if let Some(background) = self.background {
-                append_param(&mut url, "background", background);
+            match self.background {
+                Some(background) => append_param(&mut url, "background", background),
+                None => append_param(&mut url, "background", "none"),
             }
         }
 
