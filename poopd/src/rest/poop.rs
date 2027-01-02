@@ -4,7 +4,27 @@ use crate::poop::Poop;
 use axum::Json;
 use axum::extract::Query;
 use axum::response::Response;
+use serde::{Serialize};
+use utoipa::ToSchema;
 use utoipa_axum::{router::OpenApiRouter, routes};
+
+#[derive(Debug, Serialize, ToSchema)]
+pub(crate) struct PoopResponse {
+    #[serde(flatten)]
+    poop: Poop,
+    svg_url: String,
+    png_url: String,
+}
+
+impl PoopResponse {
+    pub(crate) fn new(poop: Poop, base: &Poop) -> Self {
+        Self {
+            svg_url: poop.to_url(".svg", base),
+            png_url: poop.to_url(".png", base),
+            poop,
+        }
+    }
+}
 
 #[utoipa::path(
     get,
@@ -14,12 +34,15 @@ use utoipa_axum::{router::OpenApiRouter, routes};
         (
             status = 200,
             description = "The generated poop and its attributes in JSON format.",
-            body = Poop
+            body = PoopResponse
         )
     )
 )]
-async fn poop(Query(query): Query<PoopQuery>) -> Json<Poop> {
-    Json(query.apply_to(&Poop::default()))
+async fn poop(Query(query): Query<PoopQuery>) -> Json<PoopResponse> {
+    let base = Poop::default();
+    let poop = query.apply_to(&base);
+
+    Json(PoopResponse::new(poop, &base))
 }
 
 #[utoipa::path(

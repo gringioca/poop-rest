@@ -35,9 +35,7 @@ pub(super) struct PoopQuery {
 
 impl PoopQuery {
     pub(super) fn apply_to(self, poop: &Poop) -> Poop {
-        let mut new_poop = Poop {
-            svg_url: String::default(),
-            png_url: String::default(),
+        Poop {
             width: self.width.unwrap_or(poop.width),
             height: self.height.unwrap_or(poop.height),
             layers: self.layers.unwrap_or(poop.layers),
@@ -56,9 +54,7 @@ impl PoopQuery {
             mouth_height: self.mouth_height.unwrap_or(poop.mouth_height),
             accessories: self.accessories.unwrap_or_else(|| poop.accessories.clone()),
             background: self.background.unwrap_or(poop.background),
-        };
-        new_poop.add_urls(poop);
-        new_poop
+        }
     }
 }
 

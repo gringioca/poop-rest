@@ -5,10 +5,8 @@ use utoipa::ToSchema;
 
 const DEFAULT_POOP_URL: &str = "https://poop.rest/api/poop";
 
-#[derive(Serialize, ToSchema)]
+#[derive(Debug, Serialize, ToSchema)]
 pub(crate) struct Poop {
-    pub(crate) svg_url: String,
-    pub(crate) png_url: String,
     pub(crate) width: u8,
     pub(crate) height: u8,
     pub(crate) layers: u8,
@@ -32,8 +30,6 @@ pub(crate) struct Poop {
 impl From<poopgen::Poop> for Poop {
     fn from(value: poopgen::Poop) -> Self {
         Self {
-            svg_url: format!("{DEFAULT_POOP_URL}.svg"),
-            png_url: format!("{DEFAULT_POOP_URL}.png"),
             width: value.width(),
             height: value.height(),
             layers: value.layers(),
@@ -92,7 +88,7 @@ fn append_param_list(url: &mut String, name: &str, values: &[impl Display]) {
 }
 
 impl Poop {
-    fn to_url(&self, extension: &str, base: &Poop) -> String {
+    pub(crate) fn to_url(&self, extension: &str, base: &Poop) -> String {
         let mut url = format!("https://poop.rest/api/poop{extension}");
 
         append_non_default_param(&mut url, "width", self.width, base.width);
@@ -128,11 +124,6 @@ impl Poop {
         }
 
         url
-    }
-
-    pub(crate) fn add_urls(&mut self, base: &Poop) {
-        self.svg_url = self.to_url(".svg", base);
-        self.png_url = self.to_url(".png", base);
     }
 
     // TODO: Remove once this is used in an endpoint (/api/poop.svg planned first)
@@ -330,8 +321,6 @@ mod tests {
     #[test]
     fn to_url_all_attributes() {
         let poop = Poop {
-            svg_url: format!("{DEFAULT_POOP_URL}.svg"),
-            png_url: format!("{DEFAULT_POOP_URL}.png"),
             width: 120,
             height: 80,
             layers: 4,
