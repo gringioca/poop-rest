@@ -59,15 +59,7 @@ pub enum EyeShape {
 }
 
 impl EyeShape {
-    pub const ALL: &'static [Self] = &[
-        EyeShape::Normal,
-        EyeShape::Happy,
-        EyeShape::Sleepy,
-        EyeShape::Angry,
-        EyeShape::Surprised,
-        EyeShape::Closed,
-        EyeShape::Crossed,
-    ];
+    pub const ALL: &'static [Self] = Self::VARIANTS;
 }
 
 /// Mouth expression. Height scales the contours, including those of the line expressions.
@@ -88,15 +80,7 @@ pub enum MouthShape {
 }
 
 impl MouthShape {
-    pub const ALL: &'static [Self] = &[
-        MouthShape::Smile,
-        MouthShape::Grin,
-        MouthShape::Neutral,
-        MouthShape::Frown,
-        MouthShape::Surprised,
-        MouthShape::Smirk,
-        MouthShape::TongueOut,
-    ];
+    pub const ALL: &'static [Self] = Self::VARIANTS;
 }
 
 /// Wearable decorations. Repeated items render once. The conflicts are glasses
@@ -119,17 +103,7 @@ pub enum Accessory {
 }
 
 impl Accessory {
-    pub const ALL: &'static [Self] = &[
-        Accessory::Glasses,
-        Accessory::Sunglasses,
-        Accessory::TopHat,
-        Accessory::Crown,
-        Accessory::BowTie,
-        Accessory::Mustache,
-        Accessory::Halo,
-        Accessory::Horns,
-        Accessory::ClockNecklace,
-    ];
+    pub const ALL: &'static [Self] = Self::VARIANTS;
 }
 
 impl Default for Attributes {
